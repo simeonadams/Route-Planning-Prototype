@@ -40,6 +40,10 @@ The prototype answers the first, has a trial answer to the second, and does not 
 - **Decided: verdicts, rights of way and surface must be easy to tell apart.** The first solution, in section 5a, did not work. Section 5b sets out the problem again.
 - **Decided: the user's order of decisions** is access, terrain, too extreme or not, range of conditions, then today's conditions. See section 5b.
 - **Decided: rights of way follow OS conventions**, with one line per path however many sources there are.
+- **Decided: one access answer per path**, collated from several sources, which the owner can override. See section 5b.
+- **Decided: permission counts as yes.** A permissive path can be used without asking. It differs from a right only in that it can be withdrawn.
+- **Decided: there will be a process for spotting changes** in the sources, though they are rare.
+- **Decided: CyclOSM can be replaced** by a cleaner basemap carrying the app's own access lines.
 - **Decided: layout.** Map with a side panel on a laptop; full-screen map with a bottom sheet on a phone. Nothing needs hover.
 
 ## 3. What worked
@@ -158,13 +162,13 @@ You can no longer see a verdict and its right of way at the same moment on the m
 
 ## 5b. The display problem: five decisions, many sources
 
-**Status: open. This is the hardest problem in the project, and nothing here is decided except where marked.** The one-subject-at-a-time views in section 5a were tried and did not solve it.
+**Status: partly decided. This is the hardest problem in the project.** How access is worked out is now settled in outline; how to draw everything together is still open. The one-subject-at-a-time views in section 5a were tried and did not solve it.
 
 ### The challenge
 
 **Decided: the user decides in this order.**
 
-1. **Can I ride (or run) there?** Rights of way and permission.
+1. **Can I ride a bike there? Can I walk or run there?** The legal label matters less than the answer.
 2. **What terrain will I meet?**
 3. **Is that terrain too extreme** for my choice of bike, or for running?
 4. **What range of conditions** does this place see?
@@ -191,6 +195,7 @@ CyclOSM looks like an OS map, so its dashed lines are easily read as footpaths a
 - **Dash pattern shows surface.** Near-continuous for smooth, longer dashes for rougher, short dashes for roughest. It is worked out from the OpenStreetMap smoothness, track grade and surface tags.
 - **Colour shows cycle access**, from the OpenStreetMap `bicycle` tag. Blue is designated for cycling, dark green is the default, pale grey is not allowed.
 - **Legal status is not used at all.** The `designation` tag, which records public footpath, bridleway or byway, appears nowhere in the style.
+- **The owner's view:** it is frustrating that a map uses OS-style markings that cannot be relied on.
 - **Paths tagged `path` with no cycling information are drawn in the same dark green** as those where cycling is permitted. "Unknown" looks like "yes".
 
 So a bridleway and a permissive route can look identical, and the same bridleway changes pattern when its surface changes. CyclOSM is a good answer to a mixture of questions 1 and 2. It is not a rights of way map.
@@ -201,16 +206,18 @@ It also arrives as pictures. Its path lines cannot be removed, restyled or corre
 
 ### Finding 2: Burbage, checked against the council's data
 
-**The report:** the route from Upper Burbage down to near Fox House is a footpath on OS maps, but a byway with cycle access on Sheffield's definitive map.
+**The report:** the path below Burbage Rocks, from Upper Burbage to near Fox House, is a footpath on OS maps, where it is also marked as the Sheffield Country Walk. The owner knew it had cycle access.
 
-**What Sheffield's open data shows** for the 2.8 km route on the east side of the valley, below Burbage Rocks:
+**What Sheffield's open data shows** for this 2.8 km path:
 
 - `SHE/15`, **footpath**, for the full length.
 - `SHE/PERMBW/11`, **permissive bridleway**, on the same line for the full length. The two stay within 30 m of each other throughout.
 - `SHE/51`, **byway open to all traffic**, is a separate piece of about 200 m at the Upper Burbage end.
 - `SHE/24`, **byway open to all traffic**, is Houndkirk Road, which also comes down near Fox House.
 
-**So cycle access is supported, but by permission and not as a byway**, if this is the route meant. The path along the valley floor (`SHE/18`) is recorded only as a footpath. The council says this data is a working copy and not the legal definitive map, so the definitive map itself still needs checking.
+**The Eastern Moors Partnership's own map agrees**, showing the same path as a concessionary bridleway for its full length.
+
+**So the answer is yes, you can cycle it**, by permission. Whether part of it is a byway does not change that answer, and the owner has confirmed that the distinction is not important. The path along the valley floor (`SHE/18`) is recorded only as a footpath. The council says its data is a working copy and not the legal definitive map.
 
 **OpenStreetMap largely agrees.** It tags parts of the route as `public_footpath;permissive_bridleway`, citing a sign at each end, and tags the short byway too. Not every piece is tagged the same way.
 
@@ -218,42 +225,76 @@ It also arrives as pictures. Its path lines cannot be removed, restyled or corre
 
 ### Finding 3: Eastern Moors
 
-**The report:** a permissive bridleway provided by the Eastern Moors Partnership appears as a footpath on most maps.
+**The report:** permissive bridleways provided by the Eastern Moors Partnership appear as footpaths on most maps.
 
-- Ride Sheffield reported in 2014 that a bridleway along Froggatt and Curbar Edges was nearly complete, and describes others on Big Moor. Later forum posts call the Curbar to A625 route a permissive bridleway.
-- No current official map or statement of the terms was found. The OpenStreetMap check for this area failed because the server was busy, so its tagging there is **not known**.
-- Whether Derbyshire's data includes permissive routes has not been checked. Sheffield's does: 25 permissive bridleway and 19 permissive footpath records.
+**Confirmed by the partnership.** Its bridleways page says it has opened a network of concessionary bridleways since 2011, on Big Moor, Totley Moss, Ramsley Moor and Burbage Moor. Its map shows four types: byway open to all traffic, concessionary bridleway, public bridleway and restricted byway. The concessionary routes include:
 
-**The lesson:** permission comes from a landowner and can be withdrawn. It needs a source and a date, in a way a legal right does not.
+- the path below Burbage Rocks, continuing through Longshaw
+- Froggatt Edge and Curbar Edge
+- a north to south route across Big Moor
+- a route from Totley Moor south along Flask Edge
+- Ramsley Moor
+
+Points to carry into the design:
+
+- **The map is dated 25 January 2019**, nearly eight years ago. It is still the partnership's published map, so it is good evidence, but the date must be shown.
+- **It has "Please Dismount" signs** in places. Short stretches can be walk-only for bikes within a route that is otherwise open.
+- **It is a picture on Ordnance Survey mapping under Crown copyright.** Record the status against path lines from another source; do not trace its lines without checking the licence.
+
+**The lesson:** a landowner's own map can be the best source for a whole area, and beats every general map. It covers moorland that council data describes poorly. The app needs a way to bring in local sources like this one, area by area.
 
 ### Sources, and what each is good for
 
-- **Council definitive maps**: the legal record of public rights. They do not record permission.
+- **Council definitive maps**: the legal record of public rights. They are not a record of permission.
 - **Council open data**: a working copy of the above, usable by an app. Sheffield's is under the Open Government Licence and was last updated in October 2024. Derbyshire offers its whole network under the same licence. Barnsley's is listed by rowmaps.com, but its licence is not confirmed.
-- **Landowners**, such as the Eastern Moors Partnership and National Trust: the authority on permissive routes. Often only a web page, leaflet or sign.
+- **Landowners**, such as the Eastern Moors Partnership and National Trust: the authority on permissive routes. Usually a web page, leaflet, picture or sign, so someone has to enter it by hand.
+- **Open access land**: many of these moors can be walked or run on away from paths. That right is on foot and does not include cycling, so it affects only half of the answer. Whether national access land data can be used here needs checking.
 - **OS Explorer maps**: familiar, and show permissive routes, but can be out of date. A picture, under licence.
 - **OpenStreetMap**: the best single source for path lines and surface, and can hold both legal status and permission. Quality varies. Around Burbage, of 280 path and track pieces, 247 have cycling access tagged, 229 surface, 105 legal designation, 44 smoothness and 9 an MTB grade. That is probably better than average.
 - **Signs on the ground**: often the newest evidence, but not always official.
 - **The owner's own knowledge**: matters most where the others are wrong, and exists nowhere else.
 
-### Bringing sources together: options
+### Decided: one answer, from many sources, with an override
 
-This comes before drawing anything. The map needs one answer per path, however many sources there are.
+Three simpler approaches were considered and set aside: trusting one source, which is wrong in both examples; resolving sources with no way to correct the result; and only flagging disagreements.
 
-- **A. Trust one source.** Simple and consistent. Wrong in both examples above, with no way to correct it.
-- **B. Resolve to one answer, and keep the evidence.** Each path holds a list of claims: source, status, who may use it, date. Rules produce one answer for the map. Tapping shows the claims.
-- **C. As B, and flag disagreements.** A small marker appears only where sources truly conflict.
-- **D. As C, plus the owner's own correction**, with a reason and date, which wins on the map. The claims underneath are kept.
+**What each path stores (proposed):**
 
-**Suggested: D.** It meets the "one line, not three" rule and handles both examples. Suggested rules to test:
+- **Two answers**: can I cycle, and can I go on foot. Each is yes, no, dismount or unknown.
+- **The basis for each**: public right, permission, open access land, or owner's override.
+- **The claims behind it**: source, what it says, its date, and when it was last checked.
+- **An override, if any**: the answer, the reason and the date. The claims underneath are kept.
 
-1. Rights and permissions **add together**. Permission never cancels a right, and a footpath record does not cancel permission to cycle.
-2. For legal rights, the council's record beats OpenStreetMap and OS.
-3. For permission, the landowner beats the council's record, then signs, then OpenStreetMap.
-4. A closure beats everything while it lasts.
-5. No evidence means "unknown". It never means yes or no.
+The legal label (footpath, bridleway, byway) stays in the detail. It explains the answer but is not the answer.
+
+**Rules for working it out (proposed, to test):**
+
+1. The owner's override wins.
+2. A current closure comes next, for as long as it lasts.
+3. Rights and permissions add together. A footpath record never cancels permission to cycle.
+4. For permission, the landowner beats the council, then signs, then OpenStreetMap.
+5. For legal rights, the council beats OS maps and OpenStreetMap.
+6. No evidence means unknown. It never means yes or no.
+
+**Burbage under these rules:** cycle yes, by permission, from the partnership's map and Sheffield's data. Foot yes, by public right. One line on the map.
+
+### Decided: check for changes. Proposed: how
+
+Changes are rare, so the process should be quiet and never alter an answer by itself.
+
+1. **Keep a dated copy** of what each source said, for paths in the area.
+2. **Compare every six months**, and on request. Council data and OpenStreetMap can be compared automatically. For landowner pages, compare the file itself: the Eastern Moors map reports a "last modified" date of 1993, so that date cannot be trusted.
+3. **List only differences that would change an answer**, such as cycle yes becoming no. Ignore redrawn lines and renumbering.
+4. **The owner accepts or rejects each one.** Nothing changes on the map until then.
+5. **Prompt for a re-check of permissive routes** after a set time, perhaps two years, because permission can be withdrawn without any data changing.
+6. **Review overrides too.** If the sources come to agree with one, offer to retire it.
+7. **Report it from the path.** "This was wrong on the ground" should create an override in one step.
+
+Temporary closures, for fire risk, nesting birds or works, change much faster and need a separate check on the day.
 
 ### Drawing it: options
+
+With the app drawing its own access lines and CyclOSM no longer needed, **option 2 is accepted as the base**. Options 1 and 3 are set aside. Options 4 to 6 can be combined with it.
 
 **1. Keep CyclOSM and draw only what it gets wrong or lacks.**
 Least work, and keeps a map the owner likes. But its dashes will go on being read as rights of way, and corrections would sit on top of a wrong line.
@@ -277,7 +318,12 @@ Draw or upload a route and get the five answers along its length (section 7). St
 
 Combine 2, 4 and 5, with each decision given one place:
 
-- **1. Can I ride there? The line itself**, in OS-style patterns, one line per path from the resolved answer. A path that is a footpath and a permissive bridleway is drawn as a permissive bridleway when cycling. Paths not open to the chosen activity fade.
+- **1. Can I ride there? The line itself**, one per path, from the single answer. The OS convention can be reduced to what matters here:
+  - **long dashes**: bikes and feet, whether bridleway, byway or permissive
+  - **short dashes**: feet only
+  - **a clearly different, faint line**: unknown
+
+  Paths not open to the chosen activity fade. The basis, including "by permission", appears on tapping.
 - **2. Terrain: in words when a path is selected**, and perhaps on the map only when zoomed in.
 - **3. Too extreme? A soft coloured band behind the line**, only where there is a verdict. The line stays readable as a right of way. Unfeasible needs a stronger mark.
 - **4. Range of conditions: the condition list in the panel**, with at most one small "depends on the weather" mark on the map.
@@ -291,8 +337,8 @@ Why it might not: bands may clutter dense areas such as Burbage, green OS lines 
 
 Use these to judge any option:
 
-1. Show the Burbage route as **one** line, and make clear within a few seconds that cycling is allowed and that it is by permission.
-2. Show an Eastern Moors permissive bridleway correctly even where other maps show a footpath.
+1. Show the path below Burbage Rocks as **one** line, clearly open to bikes within a few seconds. One tap says it is by permission, and who says so.
+2. Show Froggatt and Curbar Edges as open to bikes, even though other maps show a footpath.
 3. Never show "unknown" as "yes".
 4. Let someone who knows OS maps read the lines without a key.
 5. Change from MTB to trail running and have the footpaths open up.
@@ -302,21 +348,26 @@ Use these to judge any option:
 
 ### Suggested next step
 
-Do not add another layer to the prototype. Make two or three still pictures of the **same real place**, the Burbage valley, using real lines from Sheffield's open data and OpenStreetMap. Compare options 1, 2 and the suggested combination against the list above. It is a small, dense area with a footpath, a permissive bridleway, two byways and a known disagreement, so it will expose weak ideas quickly. Build only the one that survives.
+Do not add another layer to the prototype. Make two or three still pictures of the **same real place**, the Burbage valley, using real lines from Sheffield's open data and OpenStreetMap. Use the Eastern Moors map to check the answers. Compare two or three ways of drawing the line and the band against the list above. It is a small, dense area with a footpath, a permissive bridleway, two byways and a known disagreement, so it will expose weak ideas quickly. Build only the one that survives.
 
-### Questions for the owner
+### Answered by the owner, 22 December 2026
 
-1. Is the Burbage route meant here the one below Burbage Rocks, or another? If another, where does it run?
-2. When deciding whether to ride, does "by permission" count the same as a legal right, or should it look different?
-3. When sources disagree and there is no way to check, should the map show the cautious answer, or "disputed"?
-4. Is it more useful to see terrain on the map while browsing, or only for a selected path?
-5. Should paths that are not open to the chosen activity fade, or disappear?
-6. Is CyclOSM wanted for its paths, or for its contours and general look? That decides whether option 2 is a loss.
+- **Which Burbage route?** The path below Burbage Rocks.
+- **Does permission count the same as a right?** Yes. Permission has already been granted and needs no asking, but it can be revoked.
+- **Is CyclOSM needed?** No. Contours and general mapping are useful, but a cleaner basemap with the app's own access lines is fine.
+
+### Questions still open
+
+1. Should terrain show on the map while browsing, or only for a selected path?
+2. Should paths not open to the chosen activity fade, or disappear?
+3. Is it enough to see "by permission" on tapping, or should the line carry a small cue?
+4. Should the map show open access land when the activity is running?
 
 ### Still to check
 
-- Sheffield's definitive map itself, for the Burbage route.
-- Current terms and map for the Eastern Moors permissive routes, from the partnership.
+- With the partnership, whether its 2019 map is still current.
+- How much of the Eastern Moors network is already tagged correctly in OpenStreetMap. The check failed because the server was busy.
+- What open data exists for access land, and its licence.
 - Whether Derbyshire's and Barnsley's data include permissive routes, and Barnsley's licence.
 - The exact OS 1:25,000 symbols for each type, from the official legend. Only "green dashes for footpath" was confirmed here. Also check whether copying the symbols raises licence issues.
 - A basemap with contours but no paths, and its cost.
@@ -331,7 +382,7 @@ Checked on 22 December 2026.
 - [Derbyshire rights of way downloads](https://www.derbyshire.gov.uk/leisure/countryside/access/rights-of-way/downloads) and [rowmaps datasets](https://rowmaps.com/datasets)
 - OpenStreetMap data for the Burbage area, through the Overpass service, and the [UK access tagging guide](https://wiki.openstreetmap.org/wiki/UK_access_provisions)
 - OS Maps [guide to public rights of way](https://osmaps.com/discover/guides/public-rights-of-way/)
-- Ride Sheffield on the [Curbar and Froggatt bridleway](http://www.ridesheffield.org.uk/2014/02/curbarfroggatt-bridleway-nears-completion/) and the [Eastern Moors Partnership](https://ridesheffield.org.uk/project/eastern-moors-partnership/); forum thread on [Froggatt Edge](https://singletrackworld.com/forum/topic/froggat-edge/)
+- Eastern Moors Partnership [bridleways page](https://www.visit-eastern-moors.org.uk/visit/explore-the-moor/bridleways/) and [map](https://www.visit-eastern-moors.org.uk/files/Bridleway%20colours%20hi%20res.pdf), supplied by the owner
 
 ## 6. Why a visible path could not be assessed
 
@@ -420,3 +471,4 @@ Not tested: a real phone, screen readers, colour-blind simulation, measured text
 - Split the map into three views with names written on the lines, and faded CyclOSM.
 - Corrected the "no path" message and separated "no data" from "no right of way recorded".
 - Display layer reviewed: the three views were rejected. Set out the problem again around the user's five decisions, checked CyclOSM's style code and Sheffield's data, and listed options. Nothing built.
+- Access model agreed in outline: one answer per path for cycling and for foot, from several sources, with an override and a change check. Eastern Moors routes confirmed from the partnership's map. CyclOSM no longer required.
