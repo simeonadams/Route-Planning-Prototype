@@ -35,7 +35,7 @@ The prototype answers the first, has a trial answer to the second, and does not 
 - **Decided: verdicts are per activity.** Road, gravel, MTB and trail running. It began as bikes only; running was added on 22 December.
 - **Decided: six ratings.** Good, OK, poor, walk, unfeasible, not assessed.
 - **Decided: unfeasible is separate from walk and not assessed.** It means the activity cannot and should not be done there, such as a road bike on a trail-centre black run.
-- **Decided: colour is never the only signal.** Every rating also has its own line pattern and a text label.
+- **Changed: verdicts show on the map by colour alone.** The original rule was that colour is never the only signal, with a pattern and label for every rating. The owner tried both and rejected them as too much. Worked-out verdicts still have a hollow band, and tapping a path gives the verdict in words.
 - **Decided: legal status is shown separately from the verdict.** A path can ride well and still carry no right to cycle.
 - **Decided: footpath warnings depend on activity.** They apply to cycling, not running.
 - **Decided: conditions must not hide evidence.** The filter was replaced by the model in section 5.
@@ -49,8 +49,9 @@ The prototype answers the first, has a trial answer to the second, and does not 
 - **Decided: the map uses design A, line and band.** The line is access and the band behind it is the verdict. See section 5b.
 - **Decided: paths closed to the chosen activity fade.** They do not disappear.
 - **Decided: permissive routes carry no mark on the map**, as long as "who says so" is complete.
-- **Decided: surface on the map is a switch, off by default.**
-- **Requested: mark a change part way along a path.** Splitting is on trial. See "Splitting a path" in section 5b.
+- **Decided: surface is off by default**, and written surface labels are rejected as clunky.
+- **On trial: one switch for what the bands show**, verdict or surface, each with its own colours and key. The owner's idea.
+- **Decided: splits are moved by dragging their marker on the map.** The slider was rejected. The rest of splitting is on trial. See section 5b.
 - **Decided: layout.** Map with a side panel on a laptop; full-screen map with a bottom sheet on a phone. Nothing needs hover.
 
 ## 3. What worked
@@ -361,7 +362,7 @@ Use these to judge any option:
 4. Let someone who knows OS maps read the lines without a key.
 5. Change from MTB to trail running and have the footpaths open up.
 6. Tell "allowed but too extreme" apart from "not allowed" at a glance.
-7. Work on a phone, and for colour-blind users.
+7. Work on a phone, and for colour-blind users. The second half is now only met by tapping a path.
 8. Say where an answer came from in one tap.
 
 ### On trial: three mock-ups of Burbage
@@ -390,8 +391,22 @@ A second private page draws design A alone, with invented verdicts on up to near
 
 - **Bikes: no crowding.** Few paths are open to bikes, so there are 17 verdicts for gravel and 13 fit a label at the widest view.
 - **Running: the bands hold up, but the labels do not.** There are 189 verdicts and 96 fit a label at the widest view. The labels take over the map and hide junctions. Zooming in helps.
-- **Bands without a label rely on colour alone**, which breaks a decision in section 2. The page has a switch to add a pattern to each band. It is off to begin with, and needs the owner's view.
-- **Proposed:** when zoomed out, label only the selected path and the verdicts that would change a plan (poor, walk, unfeasible). Show the rest on zooming in. Use band patterns so colour is never the only signal.
+- **Rejected by the owner: verdict labels**, at any zoom. They are far too much, and the colours work.
+- **Rejected by the owner: patterns in the bands.**
+
+Without labels, the running map stays readable with nearly every path rated.
+
+**The cost:** someone who cannot tell the colours apart must tap a path to learn its verdict. Requirement 7 below asked for colour-blind users to be served, and this has not been tested. If the app is ever shared, offer patterns as a setting.
+
+### On trial: bands show verdict or surface
+
+Written surface labels felt clunky. The owner suggested switching the band between verdict and surface instead, and the trial page now does this.
+
+- The band starts on verdict. The access line, the selected path and its five answers stay the same in both.
+- OpenStreetMap's words are grouped into eight kinds: paved or cobbled, gravel or compacted, dirt, grass, rock, loose rock, mud, and "unpaved, no detail". A path with no surface recorded has no band.
+- Only paths open to the chosen activity get a band.
+- A corrected surface shows its corrected colour, not that it is a correction. That is in the panel.
+- **Different from section 5a**, which was rejected for splitting one decision across three views. Here access never leaves the map. Verdict and surface still cannot be compared at a glance, so watch for that.
 
 ### Splitting a path
 
@@ -402,7 +417,10 @@ A second private page draws design A alone, with invented verdicts on up to near
 - The path keeps one name, one access answer and one set of sources. The access line does not change.
 - Each stretch between marks has its own surface and its own verdicts.
 - A corrected surface is an override: it says "your correction" and still shows what OpenStreetMap says.
-- Any number of splits. Each can be moved or removed, and changes can be undone.
+- Any number of splits, and changes can be undone.
+- **Decided: drag the white circle on the map** to move a split. It slides along the path and cannot pass its neighbour. The first version used a slider, which seemed to work backwards: it moved the start of the stretch, so dragging right made the stretch smaller. Arrow keys also work.
+- A new split lands where the path was last tapped, or in the middle.
+- To remove a split, join the stretch to a neighbour, which is named by its length.
 - After a split, both stretches start with the old verdict, labelled "carried over from before the split", until each is rated again.
 
 Why not separate paths: access would have to be stored and checked twice, and the past verdicts would have to belong to one half or be copied.
@@ -424,7 +442,7 @@ This is the condition for not marking permissive routes on the map. Every path m
 - when OpenStreetMap is the only source for a permission, that it is the only one
 - anything still to be checked, such as the signs on the path into Longshaw
 
-The trial page does this, except that only the partnership's map has a date. The dates of the council records and OpenStreetMap tags still need adding.
+**The owner is happy with this.** One gap remains: only the partnership's map has a date. The dates of the council records and OpenStreetMap tags still need adding.
 
 ### Answered by the owner, 22 December 2026
 
@@ -434,14 +452,16 @@ The trial page does this, except that only the partnership's map has a date. The
 - **Fade or hide closed paths?** Fade.
 - **Mark permissive routes on the map?** No, if "who says so" is complete.
 - **Surface while browsing?** A switch, off by default.
+- **Labels or patterns for verdicts?** Neither.
+- **Is "who says so" complete enough?** Yes.
+- **How should a split be moved?** By dragging it on the map.
 - **Is CyclOSM needed?** No. Contours and general mapping are useful, but a cleaner basemap with the app's own access lines is fine.
 
 ### Questions still open
 
-1. Does splitting work as proposed, with one path and several stretches?
-2. When zoomed out, should labels show only for the selected path and for poor, walk and unfeasible?
-3. Should the bands carry patterns?
-4. Should the map show open access land when the activity is running?
+1. Does dragging splits feel right, including on a real phone?
+2. Does switching the bands between verdict and surface work, and are the surface groups right?
+3. Should the map show open access land when the activity is running?
 
 ### Still to check
 
@@ -559,3 +579,4 @@ Not tested: a real phone, screen readers, colour-blind simulation, measured text
 - Owner accepted the Eastern Moors Partnership's permission for the path into Longshaw, with signs to be checked on site.
 - Owner chose design A, with closed paths faded, no mark for permissive routes, and surface as a switch that starts off. Asked for a way to mark a change part way along a path.
 - Built a second trial page: design A with up to 189 invented verdicts, a full "who says so", and splitting. Bands cope with crowding; labels do not when running. The prototype is still unchanged.
+- Owner feedback on the trial page: verdict labels and band patterns removed, splits dragged on the map instead of by slider, "who says so" accepted. Surface labels replaced by a switch between verdict and surface bands, on trial.

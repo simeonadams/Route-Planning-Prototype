@@ -6,7 +6,7 @@
 
 - **The owner likes the overall concept** and feels it is getting close. A lot is still undecided.
 - **The owner chose design A, line and band.** Closed paths fade, permissive routes are not marked as long as "who says so" is complete, and surface is a switch that starts off.
-- **A second trial page is ready and not yet reviewed.** It tests crowding, and splitting a path where the ground changes.
+- **The line and band trial has been reviewed once and revised.** Verdict labels and patterns are gone, splits are dragged on the map, and the bands switch between verdict and surface. "Who says so" is accepted. The revision has not been reviewed.
 - **The prototype (`index.html`) is unchanged.** It still has the three-view map that was rejected.
 
 ## Where to start next time
@@ -46,17 +46,16 @@ In all three, long dashes mean bikes and feet, short dashes mean feet only, and 
 
 **About the line and band trial**
 
-1. Does splitting work as you would expect? It stays one path, with a surface and verdict for each stretch.
-2. For running, labels crowd the map. When zoomed out, should only the selected path and poor, walk and unfeasible verdicts be labelled?
-3. Should the bands carry patterns, so colour is not the only signal? Try "Add patterns to the bands".
-4. Is "who says so" complete enough?
+1. Does dragging the white circles feel right, especially on a phone?
+2. Does switching the bands between verdict and surface work? Are the surface groups right?
+3. Is this ready to build into the prototype?
 
 **Wider**
 
-5. Should the map show open access land when the activity is running?
-6. Are the proposed rules for combining sources right? See "one answer, from many sources" in section 5b.
-7. Is a six-monthly check for changes, plus a two-yearly re-check of permissive routes, about right?
-8. Older open points are in `DESIGN.md`, sections 4, 5 and 7.
+4. Should the map show open access land when the activity is running?
+5. Are the proposed rules for combining sources right? See "one answer, from many sources" in section 5b.
+6. Is a six-monthly check for changes, plus a two-yearly re-check of permissive routes, about right?
+7. Older open points are in `DESIGN.md`, sections 4, 5 and 7.
 
 ## Accepted, with a check to come: the path from Burbage Bridge into Longshaw
 
