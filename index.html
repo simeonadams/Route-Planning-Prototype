@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Trail catalogue prototype</title>
-<meta name="claude:search" content="A clickable prototype of a private trail catalogue: a map of local paths where a rider records a dated verdict on each section for road, gravel and mountain bikes, and for trail running. You select a section by tapping two points, rate it, read its history, and switch activities, filters and map layers. Map with a side panel on desktop and a bottom sheet on phones. All data is synthetic.">
+<meta name="claude:search" content="A clickable prototype of a private trail catalogue: a map of local paths where a rider records a dated verdict on each section for road, gravel and mountain bikes, and for trail running. You select a section by tapping two points, rate it, read its history, and switch activity, choose the conditions you expect, and view the map by verdict, right of way or surface. Map with a side panel on desktop and a bottom sheet on phones. All data is synthetic.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
@@ -58,7 +58,8 @@ button.link{border:0;background:none;padding:8px 4px;color:var(--pri);text-decor
 .paper{color-scheme:light;background:#fffffff2;color:#241a26;border:1px solid #b9adb9;border-radius:8px}
 #banner{position:absolute;z-index:3;top:12px;left:12px;right:12px;max-width:620px;padding:6px 6px 6px 14px;display:flex;align-items:center;gap:8px;background:#fff0b8;color:#3d2f00;border-color:#bd9a2d;font-size:15px}
 #banner p{flex:1}#banner button{background:none;border:0;padding:8px 10px;color:inherit;text-decoration:underline}
-#key{position:absolute;z-index:2;left:12px;bottom:44px;width:222px;font-size:14px}
+#key{position:absolute;z-index:2;left:12px;bottom:44px;width:290px;font-size:14px}
+#key .pick{padding:0 10px 8px}#key .pick button{min-height:44px;font-size:14px;padding:4px 3px;flex:1 1 auto}#key li{line-height:1.25}
 #key summary{padding:11px 12px;font-weight:700;cursor:pointer;min-height:44px}
 #key ul{list-style:none;margin:0;padding:0 12px 6px}
 #key li{display:flex;align-items:center;gap:9px;padding:2px 0}
@@ -119,6 +120,11 @@ textarea{min-height:84px;resize:vertical}
 .trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:9px 0}
 .trio div{font-size:14px;line-height:1.25;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:center}.trio .chip{grid-row:1/3}
 .trio b{display:block}
+.strip{list-style:none;padding:0;margin:8px 0 0;border-bottom:1px solid var(--line)}.strip button{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;padding:7px 6px;display:grid;grid-template-columns:92px 58px minmax(0,1fr);gap:10px;align-items:center;text-align:left;font-weight:400;line-height:1.25}
+.strip button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--pri);border-radius:6px}.strip b,.strip .small{display:block}
+.facts{margin:6px 0 20px;display:grid;gap:4px}.tally{list-style:none;padding:0;margin:0 0 14px}.tally li{padding:5px 0;border-bottom:1px solid var(--line)}.tally b{display:inline-block;min-width:26px;font-size:18px}
+button.inline{display:inline;min-height:0;padding:0;font-weight:600}
+#more{border-top:1px solid var(--line);padding-top:6px}#more summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}#more summary .small{display:block;font-weight:400}#more[open] summary{margin-bottom:10px}
 .used{display:inline-block;background:var(--soft);border-radius:5px;padding:3px 8px;font-size:14px;margin-bottom:4px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .acts button{flex:1 1 auto}
@@ -153,7 +159,7 @@ textarea{min-height:84px;resize:vertical}
   #body{padding:6px 16px 20px}#panel[data-size=auto] #body{padding-top:16px}
   #panel[data-size=peek] #body,#panel[data-size=peek] #foot{visibility:hidden}
   #foot{padding:10px 16px}
-  #key{left:12px;top:94px;bottom:auto;width:auto}#key[open]{width:222px;max-height:calc(100% - 94px - var(--nav) - 76px);overflow:auto}
+  #key{left:12px;top:94px;bottom:auto;width:auto}#key[open]{width:290px;max-height:calc(100% - 94px - var(--nav) - 76px);overflow:auto}
   #tools{bottom:calc(var(--nav) + var(--sheet) + 12px)}
   .maplibregl-ctrl-bottom-left{bottom:calc(var(--nav) + var(--sheet) + 2px)!important;max-width:calc(100% - 66px)}
   #banner{top:94px;font-size:14px}#app.hasbanner #key{top:172px}
@@ -214,19 +220,27 @@ const RATINGS={
   poor:{n:'Poor',c:'#c65300',w:5.5,d:[1.1,.8]},
   walk:{n:'Walk',c:'#b3126e',w:5.5,d:[0,1.6],cap:'round'},
   unfeasible:{n:'Unfeasible',c:'#111',w:2,x:true},      // can't and shouldn't be done, whatever the conditions
-  na:{n:'Not assessed',c:'#5e5a60',w:2.6}};
+  na:{n:'Not assessed',c:'#4b4650',w:7,hollow:true}};
+const LINES={...RATINGS,unsure:{n:'Assessed, but unknown for these conditions',c:'#4b4650',w:7,hollow:true,q:true}};
+const THIN=3;                                    // a verdict worked out from other conditions is drawn thinner than one that was seen
+/* The map shows one subject at a time, so each can use the full range of colours. Tags are written on the lines. */
+const THEMES={mine:'My sections',row:'Rights of way',surface:'Surface'};
 const ROW={
-  footpath:{n:'Footpath',c:'#a87900',d:[2,1.4]},
-  bridleway:{n:'Bridleway',c:'#2d6e33',d:[5,1.6]},
-  restricted:{n:'Restricted byway',c:'#75399a',d:[5,1.4,1,1.4]},
-  boat:{n:'BOAT',full:'Byway open to all traffic',c:'#a81e1e'}};
-const NOROW={n:'No recorded right of way',c:'#8c858d'};
-const SURF={asphalt:['Asphalt','#4a4a4a'],compacted:['Compacted','#8a6d3b'],gravel:['Gravel','#c08a2e'],ground:['Ground or dirt','#7b4a21'],grass:['Grass','#6a9a2d'],rock:['Rock','#7d8fa6'],paving_stones:['Paving stones','#3f93a8']};
+  footpath:{n:'Footpath',c:'#c2410c',tag:'FP'},
+  bridleway:{n:'Bridleway',c:'#0b62c4',tag:'BW'},
+  restricted:{n:'Restricted byway',c:'#7e22a8',tag:'RB'},
+  boat:{n:'BOAT',full:'Byway open to all traffic',c:'#0f766e',tag:'BOAT'}};
+const NOROW={n:'No right of way recorded',c:'#8c858d'}, NODATA={n:'Not in the app’s data',c:'#c9c2ca'};
+const GROUPS={
+  sealed:{n:'Sealed',c:'#374151'},firm:{n:'Firm',c:'#0b62c4',d:[3,1]},loose:{n:'Loose',c:'#b45309',d:[0,1.6],cap:'round'},
+  soft:{n:'Soft',c:'#2f7d32',d:[1.1,.8]},rocky:{n:'Rocky',c:'#b3126e',d:[3,.8,.8,.8]}};
+const SURF={asphalt:['Asphalt','sealed'],compacted:['Compacted','firm'],paving_stones:['Paving','firm'],gravel:['Gravel','loose'],ground:['Dirt','soft'],grass:['Grass','soft'],rock:['Rock','rocky']};
 const COND=['dry','damp','wet','waterlogged','frozen','snow'];
-const GROUND=['tarmac','concrete','compacted gravel','loose gravel','dirt','sand','grass','mud'];
+const SCALE=['dry','damp','wet','waterlogged'];   // frozen and snow are not on this scale
+const GROUND=['tarmac','concrete','compacted gravel','loose gravel','dirt','sand','grass'];
+const DAY=['mud','standing water','soft ground','dusty','ice','snow cover','overgrown','fallen trees'];   // things that change
 const FEATURES=['loose stones','embedded rocks','large rocks or boulders','slabs or flags','roots','ruts','steps or drops','water or ford','drainage bars'];
 const GRADES=['Smooth','Easy, slightly uneven','Loose or rutted in places','Rough, needs line choice','Steep or rocky, skilled','Severe'];
-const AGES={0:'Any age',3:'Last 3 months',6:'Last 6 months',12:'Last 12 months'};
 
 /* ------------------------------------------------------------------ SYNTHETIC DATA
    Everything in this block is made up. Path lines, names, surfaces and rights of way are
@@ -343,52 +357,82 @@ function legal(legs,c){const sum={},fp=[];
       if(hi-lo-covered>1)add('none',hi-lo-covered)}}
   else for(let i=1;i<c.length;i++){const d=dist(c[i-1],c[i]),n=Math.max(1,Math.round(d/10));
       for(let k=0;k<n;k++){const q=lerp(c[i-1],c[i],(k+.5)/n);let b=null;for(const r of ROWS){const h=onLine(r.c,q).d;if(h<15&&(!b||h<b.h))b={h,t:r.type}}
-        add(b?b.t:'none',d/n);if(b?.t==='footpath')fp.push([d/n,q])}}
+        add(b?b.t:snap(q,15)?'none':'nodata',d/n);if(b?.t==='footpath')fp.push([d/n,q])}}
   const flag=!fp.length?null:legs?fp.sort((a,b)=>b[0]-a[0])[0][1]:fp[fp.length>>1][1];
   return{sum,flag}}
+function upgrade(s){                              // also converts data saved by earlier versions
+  if(s.traits)return s;const l=sorted(s),uniq=k=>[...new Set(l.flatMap(a=>a[k]||[]))],ground=uniq('ground').filter(t=>t!=='mud'),features=uniq('features');
+  const main=(k,all)=>l.map(a=>a[k]).find(t=>all.includes(t))||all[0]||'';
+  s.traits={ground,groundMain:main('groundMain',ground),features,featuresMain:main('featuresMain',features),grade:l.find(a=>a.grade!=null&&a.grade!=='')?.grade??null,dir:l.find(a=>a.dir)?.dir||''};
+  s.assessments=s.assessments.map(a=>({date:a.date,cond:a.cond,ratings:a.ratings,day:a.day||(a.ground?.includes('mud')?['mud']:[]),notes:a.notes||'',ref:a.ref||''}));return s}
 function demoSections(){return SECDEF.map(([name,w,assessments],i)=>{const r=route(w.map(([p,f])=>({path:p,m:f*PATHS[p].len}))),g=legal(r.legs,r.c);
-  return{id:'s'+(i+1),name,c:r.c,len:r.len,kind:'route',legal:g.sum,flag:g.flag,assessments:structuredClone(assessments)}})}
+  return upgrade({id:'s'+(i+1),name,c:r.c,len:r.len,kind:'route',legal:g.sum,flag:g.flag,assessments:assessments.map(a=>({...structuredClone(a),day:[...(a.ground.includes('mud')?['mud']:[]),...({waterlogged:['standing water'],frozen:['ice'],snow:['snow cover']}[a.cond]||[])]}))})})}
 
 /* ------------------------------------------------------------------ state */
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const phone=()=>matchMedia('(max-width:599px)').matches;
-const UI0=()=>({bike:'gravel',cond:[],age:0,base:'cyclosm',row:{footpath:true,bridleway:true,restricted:true,boat:true},surface:false,mine:true});
+const UI0=()=>({bike:'gravel',expect:'',base:'cyclosm',theme:'mine',row:{footpath:true,bridleway:true,restricted:true,boat:true},outline:true});
 let S={sections:demoSections(),ui:UI0()}, view='sections', sel=null, draft=null, form=null, size='peek', tilesOK=null, map=null, ready=false, confirmReset=false;
 const newDraft=()=>({mode:'route',pts:[],strokes:[],arm:null,hand:'draw',undo:[]});
 function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s?.sections?.length)S={sections:s.sections,ui:{...UI0(),...s.ui}}}catch{}
   const demo=demoSections();   // anything saved before trail running was added: take the demo rating, or mark it not assessed
-  for(const s of S.sections)for(const a of s.assessments)if(!a.ratings.run){const d=demo.find(x=>x.id===s.id)?.assessments.find(x=>x.date===a.date&&x.cond===a.cond&&x.notes===a.notes);a.ratings=d?{...d.ratings}:{...a.ratings,run:'na'}}}
+  for(const s of S.sections)for(const a of s.assessments)if(!a.ratings.run){const d=demo.find(x=>x.id===s.id)?.assessments.find(x=>x.date===a.date&&x.cond===a.cond&&x.notes===a.notes);a.ratings=d?{...d.ratings}:{...a.ratings,run:'na'}}
+  S.sections.forEach(upgrade)}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch{}}
 
 const today=()=>{const d=new Date();return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const fdate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
 const flen=m=>m<995?Math.round(m/10)*10+' m':(m/1000).toFixed(m<9950?2:1)+' km';
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-const sorted=s=>s.assessments.map((a,i)=>[a,i]).sort((x,y)=>y[0].date.localeCompare(x[0].date)||y[1]-x[1]).map(x=>x[0]);
-const filtering=()=>(S.ui.cond.length?1:0)+(+S.ui.age?1:0);
-function cutoff(){const d=new Date();const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()-S.ui.age);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-/* The verdict shown on the map: newest assessment that passes the filters and rated this bike */
-function verdict(s){const ui=S.ui,cut=+ui.age?cutoff():'',hit=sorted(s).filter(a=>(!ui.cond.length||ui.cond.includes(a.cond))&&a.date>=cut);
-  const a=hit.find(a=>a.ratings[ui.bike]!=='na');
-  return a?{r:a.ratings[ui.bike],a}:{r:'na',faded:!hit.length&&filtering()>0}}
+function sorted(s){return s.assessments.map((a,i)=>[a,i]).sort((x,y)=>y[0].date.localeCompare(x[0].date)||y[1]-x[1]).map(x=>x[0])}
+
+/* What will this section be like in the conditions I expect? Nothing is hidden: the answer says how it was reached.
+   k: seen (assessed in those conditions), likely (worked out from others), unsure (evidence doesn't settle it), none (never rated)
+   Good in the wet suggests good in the dry. Good in the dry says little about the wet. */
+const RANK=['good','ok','poor','walk'], low=r=>r==='ok'?'OK':RATINGS[r].n.toLowerCase();
+const stale=a=>{const d=new Date();d.setFullYear(d.getFullYear()-1);const[y,m,x]=a.date.split('-').map(Number);return new Date(y,m-1,x)<d};
+const during=c=>c==='snow'?'in snow':'when '+c;
+const seenOn=a=>fdate(a.date)+(stale(a)?', over a year old':'');
+function est(s,act=S.ui.bike,cond=S.ui.expect){
+  const R=a=>a.ratings[act],all=sorted(s).filter(a=>R(a)!=='na');
+  if(!all.length)return{k:'none',r:'na',say:'Not assessed',why:''};
+  if(R(all[0])==='unfeasible')return{k:'seen',r:'unfeasible',a:all[0],say:'Unfeasible',why:'in any conditions'};
+  const ev=all.filter(a=>R(a)!=='unfeasible'),was=a=>`${low(R(a))} ${during(a.cond)}`;
+  const hit=cond?ev.find(a=>a.cond===cond):ev[0];
+  if(hit)return{k:'seen',r:R(hit),a:hit,say:RATINGS[R(hit)].n,why:`seen ${during(hit.cond)}, ${seenOn(hit)}`};
+  const unsure=(say,why)=>({k:'unsure',r:'unsure',say,why}),likely=(rank,say,why)=>({k:'likely',r:RANK[rank],say,why});
+  const i=SCALE.indexOf(cond);if(i<0)return unsure('Unknown',`never seen in ${cond==='snow'?'snow':'frost'}, was ${was(ev[0])}`);
+  const by={};for(const a of ev)by[a.cond]??=a;       // newest record for each condition
+  const near=l=>l.map(c=>by[c]).filter(Boolean),wetter=near(SCALE.slice(i+1)),drier=near(SCALE.slice(0,i).reverse());
+  const rk=a=>RANK.indexOf(R(a)),floor=wetter.reduce((b,a)=>!b||rk(a)<rk(b)?a:b,null),ceil=drier.reduce((b,a)=>!b||rk(a)>rk(b)?a:b,null);
+  if(cond==='dry'&&floor&&['sand','loose gravel'].includes(s.traits.groundMain))return unsure('Unknown',`was ${was(floor)}, but ${s.traits.groundMain} can be worse when dry`);
+  if(floor&&ceil){const[m,M]=[rk(ceil),rk(floor)].sort((a,b)=>a-b),why=`was ${was(ceil)} and ${was(floor)}`;
+    return m===M?likely(m,'Likely '+low(RANK[m]),why):M-m===1?likely(M,`Likely ${low(RANK[m])} to ${low(RANK[M])}`,why):unsure(`Between ${low(RANK[m])} and ${low(RANK[M])}`,why)}
+  if(floor)return likely(rk(floor),`Likely ${low(R(floor))}${rk(floor)?' or better':''}`,'was '+was(floor));
+  if(ceil)return rk(ceil)>1?likely(rk(ceil),`Likely ${low(R(ceil))}${rk(ceil)<3?' or worse':''}`,'was '+was(ceil)):unsure('Unknown',`was ${was(ceil)}, could be worse`);
+  return unsure('Unknown','was '+was(ev[0]))}
+/* Verdict changes by two steps or more between the driest and wettest records */
+function sensitive(s){const by={};for(const a of sorted(s)){const v=RANK.indexOf(a.ratings[S.ui.bike]);if(v>=0&&SCALE.includes(a.cond))by[a.cond]??=v}const v=Object.values(by);return v.length>1&&Math.max(...v)-Math.min(...v)>1&&est(s).r!=='unfeasible'}
 
 /* ------------------------------------------------------------------ small drawings */
-function swatch(o,cls='sw'){const w=o.w||3,d=o.d?o.d.map(x=>x*w).join(' '):'';return`<svg class="${cls}" viewBox="0 0 46 14" aria-hidden="true"><path d="M4 7H42" stroke="${o.c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''} stroke-linecap="${o.cap||'butt'}"/>${o.x?[11,23,35].map(x=>`<path d="M${x-4} 3l8 8m0-8l-8 8" stroke="${o.c}" stroke-width="2.4"/>`).join(''):''}</svg>`}
+function swatch(o,thin){const w=thin?THIN:o.w||4,d=o.d?o.d.map(x=>x*w).join(' '):'';
+  return`<svg class="sw" viewBox="0 0 46 14" aria-hidden="true"><path d="M4 7H42" stroke="${o.c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''} stroke-linecap="${o.cap||'butt'}"/>${o.hollow?'<path d="M5.5 7H40.5" stroke="#fff" stroke-width="4"/>':''}${o.q?'<circle cx="23" cy="7" r="7" fill="#4b4650"/><text x="23" y="11" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">?</text>':''}${o.x?[11,23,35].map(x=>`<path d="M${x-4} 3l8 8m0-8l-8 8" stroke="${o.c}" stroke-width="2.4"/>`).join(''):''}${o.tag?`<rect x="${23-o.tag.length*3.6-3}" width="${o.tag.length*7.2+6}" height="14" rx="3" fill="${o.c}"/><text x="23" y="10.8" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${o.tag}</text>`:''}</svg>`}
+const mark=e=>swatch(LINES[e.r],e.k==='likely');
 const FLAG=(s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1v14" stroke="currentColor" stroke-width="2"/><path d="M4 2h10l-3 3.5L14 9H4z" fill="currentColor"/></svg>`;
 const seg=(act,opts,cur,label)=>`<div class="seg" role="group" aria-label="${label}">${opts.map(([v,n])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${v===cur}">${n}</button>`).join('')}</div>`;
-function legalHTML(sum,foot=false){const tot=Object.values(sum).reduce((a,b)=>a+b,0)||1,k=[...Object.keys(ROW),'none'].filter(t=>sum[t]);
-  const info=t=>ROW[t]||NOROW;
+function legalHTML(sum,foot=false){const tot=Object.values(sum).reduce((a,b)=>a+b,0)||1,k=[...Object.keys(ROW),'none','nodata'].filter(t=>sum[t]);
+  const info=t=>ROW[t]||(t==='none'?NOROW:NODATA);
   return`<div class="legal"><h3>Legal status</h3><div class="bar" aria-hidden="true">${k.map(t=>`<i style="width:${sum[t]/tot*100}%;background:${info(t).c}"></i>`).join('')}</div>
-  <ul>${k.map(t=>`<li>${swatch({...info(t),w:3})}<span>${info(t).full||info(t).n}</span><span>${flen(sum[t])}</span></li>`).join('')}</ul>
-  ${sum.footpath&&foot?`<p class="mute" style="margin-top:8px">You can run on all of the footpath. Cycling on it isn’t a right.</p>`:sum.footpath?`<div class="warnbox" role="note">${FLAG(20)}<p><b>${flen(sum.footpath)} of this is public footpath.</b> There is no right to cycle on it, so plan to walk that part or go another way. Running on it is fine.</p></div>`:''}</div>`}
+  <ul>${k.map(t=>`<li>${swatch(info(t))}<span>${info(t).full||info(t).n}</span><span>${flen(sum[t])}</span></li>`).join('')}</ul>
+  ${sum.footpath&&foot?`<p class="mute" style="margin-top:8px">You can run on all of the footpath. Cycling on it isn’t a right.</p>`:sum.footpath?`<div class="warnbox" role="note">${FLAG(20)}<p><b>${flen(sum.footpath)} of this is public footpath.</b> There is no right to cycle on it, so plan to walk that part or go another way. Running on it is fine.</p></div>`:''}${sum.nodata?`<p class="mute" style="margin-top:8px">The app has no path data for ${flen(sum.nodata)} of this, so it can’t tell you the legal status there.</p>`:''}</div>`}
 
 /* ------------------------------------------------------------------ panel */
 function render(focus){
   const busy=['detail','draw','form'].includes(view);
   $('app').classList.toggle('busy',busy);$('app').classList.toggle('drawing',view==='draw');
   $('bikes').innerHTML=Object.entries(ACTIVITIES).map(([v,n])=>`<button data-act="bike" data-v="${v}" aria-pressed="${v===S.ui.bike}">${n}</button>`).join('');
-  $('tabs').innerHTML=[['sections','Sections'],['layers','Layers'],['filters','Filters'+(filtering()?` (${filtering()})`:'')]].map(([v,n])=>`<button data-act="tab" data-v="${v}" aria-pressed="${v===view}">${n}</button>`).join('');
-  const v={sections:vSections,layers:vLayers,filters:vFilters,detail:vDetail,draw:vDraw,form:vForm}[view]();
+  $('tabs').innerHTML=[['sections','Sections'],['layers','Layers'],['conditions','Conditions']].map(([v,n])=>`<button data-act="tab" data-v="${v}" aria-pressed="${v===view}">${n}</button>`).join('');
+  const v=({sections:vSections,layers:vLayers,conditions:vConditions,detail:vDetail,draw:vDraw,form:vForm}[view]||vSections)();
   const top=$('body').scrollTop;
   $('body').innerHTML=v.html;$('body').scrollTop=focus?0:top;
   $('foot').hidden=!v.foot;$('foot').innerHTML=v.foot||'';
@@ -397,34 +441,45 @@ function render(focus){
   keyHTML();
   if(focus){const h=$('body').querySelector('h2');if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})}}
   paint()}
-function keyHTML(){$('keybody').innerHTML=`<div class="sub">My sections: ${ACTIVITIES[S.ui.bike]}</div><ul>${Object.values(RATINGS).map(r=>`<li>${swatch(r)}${r.n}</li>`).join('')}${onFoot()?'':`<li><span class="sw" style="display:grid;place-items:center;color:#7a5600">${FLAG(14)}</span>Includes footpath, no right to cycle</li>`}</ul>
-  <div class="sub">Rights of way</div><ul>${Object.entries(ROW).filter(([k])=>S.ui.row[k]).map(([,r])=>`<li>${swatch({...r,w:2.6})}${r.n}</li>`).join('')||'<li>All switched off</li>'}</ul>
-  ${S.ui.surface?`<div class="sub">OSM surface</div><ul>${Object.values(SURF).map(([n,c])=>`<li>${swatch({c,w:7})}${n}</li>`).join('')}</ul>`:''}`}
+const expecting=()=>S.ui.expect?`expecting ${S.ui.expect}`:'latest record';
+const themeSeg=()=>seg('theme',Object.entries(THEMES),S.ui.theme,'Show on the map');
+function keyHTML(){const u=S.ui,li=(sw,t)=>`<li>${sw}<span>${t}</span></li>`,plain=n=>li(swatch({c:'#6f6870',w:1.6}),n);
+  $('key').querySelector('summary').textContent='Map key: '+THEMES[u.theme];
+  $('keybody').innerHTML=`<div class="pick">${themeSeg()}</div>`+(u.theme==='mine'?`<div class="sub">${ACTIVITIES[u.bike]}, ${expecting()}</div><ul>${Object.entries(LINES).filter(([k])=>k!=='unsure'||u.expect).map(([,o])=>li(swatch(o),o.n)).join('')}
+    ${u.expect?li(swatch(RATINGS.good,true),'Thin: worked out from other conditions'):''}${onFoot()?'':li(`<span class="sw" style="display:grid;place-items:center;color:#7a5600">${FLAG(14)}</span>`,'Includes footpath, no right to cycle')}${plain('Path with no section')}</ul>`
+  :u.theme==='row'?`<ul>${Object.entries(ROW).filter(([k])=>u.row[k]).map(([,o])=>li(swatch(o),o.full||o.n)).join('')}${plain('No right of way recorded')}${outlineKey()}</ul>`
+  :`<ul>${Object.entries(GROUPS).map(([k,o])=>li(swatch({...o,w:5}),`${o.n}: ${Object.values(SURF).filter(x=>x[1]===k).map(x=>x[0].toLowerCase()).join(', ')}`)).join('')}${outlineKey()}</ul>`)}
+const outlineKey=()=>S.ui.outline?`<li><svg class="sw" viewBox="0 0 46 14" aria-hidden="true"><path d="M4 2H42M4 12H42" stroke="#241a26" stroke-width="1.6"/></svg><span>Outline: one of my sections</span></li>`:'';
 function vSections(){const n=S.sections.length;
-  const li=S.sections.map(s=>({s,v:verdict(s),last:sorted(s)[0].date})).sort((a,b)=>(a.v.faded?1:0)-(b.v.faded?1:0)||b.last.localeCompare(a.last)).map(({s,v})=>
-    `<li><button data-act="open" data-v="${s.id}" ${v.faded?'style="opacity:.62"':''}><span class="chip">${swatch(RATINGS[v.r])}</span><b>${esc(s.name)}</b><span class="small">${flen(s.len)}</span>
-     <span class="small mute">${v.faded?'No assessment matches the filters':v.a?`${RATINGS[v.r].n}, ${v.a.cond}, ${fdate(v.a.date)}`:`Not assessed for ${inText()}`}</span>${s.legal.footpath&&!onFoot()?`<span class="fp">${FLAG(13)}Footpath</span>`:'<span></span>'}</button></li>`).join('');
-  return{title:'My sections',sub:`${n} for ${inText()}${filtering()?', filtered':''}`,html:`<h2 class="dup">My sections</h2><p class="mute">Latest verdict for ${inText()}${filtering()?', with filters on':''}.</p><ul class="list">${li}</ul>
+  const li=S.sections.map(s=>({s,e:est(s),last:sorted(s)[0].date})).sort((a,b)=>b.last.localeCompare(a.last)).map(({s,e})=>
+    `<li><button data-act="open" data-v="${s.id}"><span class="chip">${mark(e)}</span><b>${esc(s.name)}</b><span class="small">${flen(s.len)}</span>
+     <span class="small mute">${e.k==='none'?`Not assessed for ${inText()}`:`<b style="color:var(--ink)">${e.say}</b>, ${e.why}`}</span>${s.legal.footpath&&!onFoot()?`<span class="fp">${FLAG(13)}Footpath</span>`:'<span></span>'}</button></li>`).join('');
+  return{title:'My sections',sub:`${ACTIVITIES[S.ui.bike]}, ${expecting()}`,html:`<h2 class="dup">My sections</h2><p class="mute">${n} sections for ${inText()}, ${expecting()}. <button class="link inline" data-act="tab" data-v="conditions">Change conditions</button></p><ul class="list">${li}</ul>
   <div id="demo">${confirmReset?`<p><b>Reset to the original demo data?</b> Sections and assessments you added will go.</p><div class="acts"><button data-act="keep">Keep mine</button><button class="pri" data-act="doreset">Reset</button></div>`:`<button data-act="reset">Reset demo data</button>`}</div>`}}
 const row=(act,v,on,label,sw='')=>`<label class="row"><input type="checkbox" id="${act}-${v}" data-chg="${act}" data-v="${v}" ${on?'checked':''}><span>${label}</span>${sw}</label>`;
-function vLayers(){const u=S.ui;return{title:'Layers',html:`<h2 class="dup">Layers</h2><div class="sect" style="margin-top:14px"><h3 style="margin-bottom:8px">Basemap</h3>${seg('base',[['cyclosm','CyclOSM'],['plain','Plain']],u.base,'Basemap')}
-  <p class="small mute" style="margin-top:6px">${u.base==='cyclosm'&&tilesOK===false?'CyclOSM can’t load here, so the plain map is showing.':'The plain map is a rough schematic for orientation.'}</p></div>
-  <div class="sect"><h3>Rights of way</h3>${Object.entries(ROW).map(([k,r])=>row('row',k,u.row[k],r.full?`${r.full} (BOAT)`:r.n,swatch({...r,w:3}))).join('')}</div>
-  <div class="sect"><h3>Other overlays</h3>${row('ov','mine',u.mine,'My sections')}${row('ov','surface',u.surface,'OSM surface')}</div>`}}
-function vFilters(){const u=S.ui,m=S.sections.filter(s=>!verdict(s).faded).length;return{title:'Filters',sub:filtering()?`${m} of ${S.sections.length} match`:'None on',html:`<h2 class="dup">Filters</h2><p class="mute" style="margin:4px 0 16px">The map shows the latest verdict that matches. Sections with no match fade.</p>
-  <fieldset><legend>Conditions when recorded</legend><div class="opts">${COND.map(c=>`<label><input type="checkbox" id="fc-${c}" data-chg="fcond" data-v="${c}" ${u.cond.includes(c)?'checked':''}><span>${cap(c)}</span></label>`).join('')}</div></fieldset>
-  <fieldset><legend>Assessment age</legend><div class="opts">${Object.entries(AGES).map(([k,n])=>`<label><input type="radio" name="age" id="fa-${k}" data-chg="fage" data-v="${k}" ${+u.age===+k?'checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>
-  <p style="margin-bottom:12px"><b>${m} of ${S.sections.length}</b> sections match.</p><button data-act="clearf" ${filtering()?'':'disabled'}>Clear filters</button>`}}
+function vLayers(){const u=S.ui;return{title:'Layers',sub:THEMES[u.theme],html:`<h2 class="dup">Layers</h2><div class="sect" style="margin-top:14px"><h3 style="margin-bottom:8px">Show on the map</h3>${themeSeg()}
+  <p class="small mute" style="margin-top:6px">${{mine:'Your verdicts for the chosen activity and conditions.',row:'Legal rights of way, with the type written on each line.',surface:'Surface tags, with the surface written on each line.'}[u.theme]}</p></div>
+  ${u.theme==='row'?`<div class="sect"><h3>Types</h3>${Object.entries(ROW).map(([k,o])=>row('row',k,u.row[k],o.full?`${o.full} (BOAT)`:o.n,swatch(o))).join('')}</div>`:''}
+  ${u.theme!=='mine'?`<div class="sect">${row('ov','outline',u.outline,'Outline my sections')}</div>`:''}
+  <div class="sect"><h3 style="margin-bottom:8px">Basemap</h3>${seg('base',[['cyclosm','CyclOSM'],['plain','Plain']],u.base,'Basemap')}
+  <p class="small mute" style="margin-top:6px">${u.base==='cyclosm'&&tilesOK===false?'CyclOSM can’t load here, so the plain map is showing.':u.base==='cyclosm'?'Faded so your lines stand out. It shows more paths than the app knows about.':'A rough schematic for orientation.'}</p></div>`}}
+function vConditions(){const u=S.ui,n={seen:0,likely:0,unsure:0,none:0};S.sections.forEach(s=>n[est(s).k]++);
+  return{title:'Conditions',sub:u.expect?'Expecting '+u.expect:'Latest record',html:`<h2 class="dup">Conditions</h2>
+  <fieldset style="margin-top:14px"><legend>What conditions do you expect?</legend><div class="opts">${[['','Not sure'],...COND.map(c=>[c,cap(c)])].map(([c,t])=>`<label><input type="radio" name="expect" id="ex-${c||'any'}" data-chg="expect" data-v="${c}" ${u.expect===c?'checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>
+  ${u.expect?`<ul class="tally"><li><b>${n.seen}</b> seen in these conditions, or unfeasible in any</li><li><b>${n.likely}</b> worked out from other conditions</li><li><b>${n.unsure}</b> assessed, but unknown ${during(u.expect)}</li><li><b>${n.none}</b> not assessed for ${inText()}</li></ul><p class="mute">Nothing is hidden. Open a section to see what each answer is based on.</p>`:'<p class="mute">The map shows the newest record for each section, whatever the conditions were. Choose what you expect, and it will use every record to give the best answer.</p>'}`}}
+const tags=(l,m)=>l.map(t=>t===m&&l.length>1?`<b>${esc(t)}</b> (main)`:esc(t)).join(', ');
 function vDetail(){const s=S.sections.find(x=>x.id===sel);if(!s){view='sections';return vSections()}
-  const v=verdict(s),h=sorted(s);
-  const tags=(l,m)=>l.length?l.map(t=>t===m&&l.length>1?`<b>${esc(t)}</b> (main)`:esc(t)).join(', '):'';
+  const e=est(s),h=sorted(s),t=s.traits,flat=e.k==='none'||e.r==='unfeasible';
+  const facts=[t.ground.length&&`Ground: ${tags(t.ground,t.groundMain)}`,t.features.length&&`Features: ${tags(t.features,t.featuresMain)}`,t.grade!==null&&`Technical grade ${t.grade}: ${GRADES[t.grade].toLowerCase()}`,t.dir&&`Direction: ${esc(t.dir)}`].filter(Boolean);
   return{title:s.name,sub:flen(s.len),html:`<button class="link" data-act="back">Back to sections</button><h2 class="dup">${esc(s.name)}</h2>
-  <p style="margin-top:4px"><b>${v.faded?'No assessment matches the filters':v.a?`${RATINGS[v.r].n} for ${inText()}`:`Not assessed for ${inText()}`}</b>, ${flen(s.len)}${s.kind==='free'?', drawn freehand':''}</p>
-  ${legalHTML(s.legal,onFoot())}<h3>History</h3><ol class="hist">${h.map(a=>`<li><div class="top"><span>${fdate(a.date)}</span><span>${cap(a.cond)}</span></div>
+  <p style="margin-top:4px"><b>${e.k==='none'?`Not assessed for ${inText()}`:`${e.say} for ${inText()}`}</b>${e.why?`, ${e.why}`:''}</p>
+  <p class="mute">${flen(s.len)}${s.kind==='free'?', drawn freehand':''}${sensitive(s)?' <span class="used" style="color:var(--ink)">Depends on the weather</span>':''}</p>
+  ${flat?'':`<h3 style="margin-top:16px">${ACTIVITIES[S.ui.bike]} in each condition</h3><ul class="strip">${COND.map(c=>{const x=est(s,S.ui.bike,c);return`<li><button data-act="expect" data-v="${c}" aria-pressed="${S.ui.expect===c}"><span>${cap(c)}</span><span class="chip">${mark(x)}</span><span><b>${x.say}</b><span class="small mute">${x.why}</span></span></button></li>`}).join('')}</ul>`}
+  ${legalHTML(s.legal,onFoot())}${facts.length?`<h3>What’s always there</h3><div class="facts">${facts.map(f=>`<p>${f}</p>`).join('')}</div>`:''}
+  <h3>History</h3><ol class="hist">${h.map(a=>`<li><div class="top"><span>${fdate(a.date)}</span><span>${cap(a.cond)}</span></div>
    <div class="trio">${Object.entries(ACTIVITIES).map(([b,n])=>`<div><span class="chip">${swatch(RATINGS[a.ratings[b]])}</span><span>${n}</span><b>${RATINGS[a.ratings[b]].n}</b></div>`).join('')}</div>
-   ${v.a===a?`<span class="used">Shown on the map for ${inText()}</span>`:''}
-   ${a.ground.length?`<p>Ground: ${tags(a.ground,a.groundMain)}</p>`:''}${a.features.length?`<p>Features: ${tags(a.features,a.featuresMain)}</p>`:''}
-   ${a.grade!==null&&a.grade!==''?`<p>Technical grade ${a.grade}: ${GRADES[a.grade].toLowerCase()}</p>`:''}${a.dir?`<p>Direction: ${esc(a.dir)}</p>`:''}${a.notes?`<p>${esc(a.notes)}</p>`:''}${a.ref?`<p class="small mute">Activity ${esc(a.ref)}</p>`:''}</li>`).join('')}</ol>`,
+   ${e.a===a?`<span class="used">Shown on the map for ${inText()}</span>`:''}
+   ${a.day.length?`<p>That day: ${a.day.map(esc).join(', ')}</p>`:''}${a.notes?`<p>${esc(a.notes)}</p>`:''}${a.ref?`<p class="small mute">Activity ${esc(a.ref)}</p>`:''}</li>`).join('')}</ol>`,
   foot:`<button class="pri" data-act="addass">Add assessment</button>`}}
 
 /* ---- drawing */
@@ -433,7 +488,7 @@ function result(){if(!draft)return null;if(draft.mode==='free'){const c=draft.st
 function vDraw(){const d=draft,r=result(),n=d.pts.length,free=d.mode==='free';
   const say=free?(d.hand==='move'?'Move the map, then switch back to Draw.':r?'Draw again to carry on from the end.':'Drag on the map to draw the section.')
     :d.arm==='via'?'Tap the path the route should go through.':d.arm==='start'?'Tap the new start point.':d.arm==='end'?'Tap the new end point.'
-    :n===0?'Tap the start point on a path.':n===1?'Now tap the end point.':!r?'Those points aren’t joined by any path here. Move one, or draw freehand.':'Drag a point to adjust the route.';
+    :n===0?'Tap the start point on a dark line.':n===1?'Now tap the end point.':!r?'Those points aren’t joined by any path here. Move one, or draw freehand.':'Drag a point to adjust the route.';
   const fp=r?legal(r.legs,r.c).sum.footpath:0;
   return{title:'New section',html:`<h2 style="font-size:20px">${say}</h2>${r?`<p style="margin-top:8px"><span class="big">${flen(r.len)}</span>${fp?` <span class="fp" style="margin-left:8px">${FLAG(13)}${flen(fp)} on footpath</span>`:''}</p>`:''}
   <div style="margin-top:12px">${seg('mode',[['route','Follow paths'],['free','Freehand']],d.mode,'Drawing mode')}</div>
@@ -443,10 +498,10 @@ function vDraw(){const d=draft,r=result(),n=d.pts.length,free=d.mode==='free';
   foot:`<button data-act="cancel">Cancel</button><button data-act="undo" ${d.undo.length?'':'disabled'}>Undo</button><button class="pri" data-act="torate" ${r&&r.len>=20?'':'disabled'}>Rate it</button>`}}
 
 /* ---- rating form */
-const newForm=mode=>({mode,name:'',date:today(),cond:'',ratings:Object.fromEntries(Object.keys(ACTIVITIES).map(k=>[k,'na'])),ground:[],groundMain:'',features:[],featuresMain:'',grade:'',dir:'',notes:'',ref:'',err:{}});
+const newForm=mode=>({mode,name:'',date:today(),cond:'',ratings:Object.fromEntries(Object.keys(ACTIVITIES).map(k=>[k,'na'])),day:[],ground:[],groundMain:'',features:[],featuresMain:'',grade:'',dir:'',notes:'',ref:'',more:mode==='new',err:{}});
 const radios=(name,opts,cur)=>`<div class="opts">${opts.map(([v,n,t])=>`<label${t?` title="${t}"`:''}><input type="radio" name="${name}" id="${name}-${String(v).replace(/\W/g,'')}" value="${v}" data-chg="f" data-k="${name}" ${String(cur)===String(v)?'checked':''}><span>${n}</span></label>`).join('')}</div>`;
 const multi=(k,all,label)=>`<fieldset><legend>${label}</legend><div class="opts">${all.map((t,i)=>`<label><input type="checkbox" id="${k}-${i}" data-chg="tag" data-k="${k}" value="${t}" ${form[k].includes(t)?'checked':''}><span>${cap(t)}</span></label>`).join('')}</div>
-  ${form[k].length>1?`<div class="main"><span class="lab">Which is the main one?</span>${radios(k+'Main',form[k].map(t=>[t,cap(t)]),form[k+'Main'])}</div>`:''}</fieldset>`;
+  ${k!=='day'&&form[k].length>1?`<div class="main"><span class="lab">Which is the main one?</span>${radios(k+'Main',form[k].map(t=>[t,cap(t)]),form[k+'Main'])}</div>`:''}</fieldset>`;
 function vForm(){const f=form,s=f.mode==='add'?S.sections.find(x=>x.id===sel):null,r=s?null:result(),sum=s?s.legal:legal(r.legs,r.c).sum;
   const e=k=>f.err[k]?`<p class="err" id="err-${k}">${f.err[k]}</p>`:'';
   const text=(k,l,ph)=>`<fieldset><label class="lab" for="f-${k}">${l}</label><input type="text" id="f-${k}" data-in="${k}" value="${esc(f[k])}" placeholder="${ph}" maxlength="120" autocomplete="off"></fieldset>`;
@@ -456,11 +511,13 @@ function vForm(){const f=form,s=f.mode==='add'?S.sections.find(x=>x.id===sel):nu
   <fieldset><label class="lab" for="f-date">Date observed</label><input type="date" id="f-date" data-in="date" value="${esc(f.date)}" max="${today()}">${e('date')}</fieldset>
   <fieldset><legend>Conditions</legend>${radios('cond',COND.map(c=>[c,cap(c)]),f.cond)}${e('cond')}</fieldset>
   <fieldset><legend>Rating for each activity</legend><div class="rate">${Object.entries(ACTIVITIES).map(([b,n])=>`<div><span class="small">${n}</span>${seg('rate-'+b,Object.entries(RATINGS).map(([k,r])=>[k,r.n]),f.ratings[b],n+' rating')}</div>`).join('')}</div>${e('ratings')}</fieldset>
+  ${multi('day',DAY,'What was it like that day?')}
+  <fieldset><label class="lab" for="f-notes">Notes</label><textarea id="f-notes" data-in="notes" maxlength="1000">${esc(f.notes)}</textarea></fieldset>
+  ${text('ref','Activity reference','Such as: DEMO-070')}
+  <details id="more" ${f.more?'open':''}><summary>What’s always there<span class="small mute">${s?'Already filled in. Change it only if the path has changed.':'Kept with the section, so you only enter it once.'}</span></summary>
   ${multi('ground',GROUND,'Ground')}${multi('features',FEATURES,'Features')}
   <fieldset><legend>Technical grade</legend>${radios('grade',GRADES.map((_,i)=>[i,i]),f.grade)}<p class="small mute" style="margin-top:6px">${f.grade===''?'0 is smooth, 5 is severe.':`${f.grade}: ${GRADES[f.grade]}`}</p></fieldset>
-  ${text('dir','Direction note','Such as: better uphill')}
-  <fieldset><label class="lab" for="f-notes">Notes</label><textarea id="f-notes" data-in="notes" maxlength="1000">${esc(f.notes)}</textarea></fieldset>
-  ${text('ref','Activity reference','Such as: DEMO-070')}`,
+  ${text('dir','Direction note','Such as: better uphill')}</details>`,
   foot:`<button data-act="formback">Back</button><button class="pri" data-act="saveform">Save</button>`}}
 function saveForm(){const f=form,e=f.err={};
   if(f.mode==='new'&&!f.name.trim())e.name='Give the section a name.';
@@ -469,9 +526,10 @@ function saveForm(){const f=form,e=f.err={};
   if(Object.values(f.ratings).every(r=>r==='na'))e.ratings='Rate it for at least one activity.';
   const first=Object.keys(e)[0];
   if(first){render();$('err-'+first)?.scrollIntoView({block:'center'});toast('Some answers are missing.');return}
-  const a={date:f.date,cond:f.cond,ratings:{...f.ratings},ground:[...f.ground],groundMain:f.groundMain,features:[...f.features],featuresMain:f.featuresMain,grade:f.grade===''?null:+f.grade,dir:f.dir.trim(),notes:f.notes.trim(),ref:f.ref.trim()};
-  if(f.mode==='new'){const r=result(),g=legal(r.legs,r.c);sel='u'+Date.now();S.sections.push({id:sel,name:f.name.trim(),c:r.c,len:r.len,kind:draft.mode==='free'?'free':'route',legal:g.sum,flag:g.flag,assessments:[a]});endDraft()}
-  else S.sections.find(x=>x.id===sel).assessments.push(a);
+  const a={date:f.date,cond:f.cond,ratings:{...f.ratings},day:[...f.day],notes:f.notes.trim(),ref:f.ref.trim()};
+  const traits={ground:[...f.ground],groundMain:f.groundMain,features:[...f.features],featuresMain:f.featuresMain,grade:f.grade===''?null:+f.grade,dir:f.dir.trim()};
+  if(f.mode==='new'){const r=result(),g=legal(r.legs,r.c);sel='u'+Date.now();S.sections.push({id:sel,name:f.name.trim(),c:r.c,len:r.len,kind:draft.mode==='free'?'free':'route',legal:g.sum,flag:g.flag,traits,assessments:[a]});endDraft()}
+  else{const s=S.sections.find(x=>x.id===sel);s.assessments.push(a);s.traits=traits}
   form=null;save();view='detail';size='half';render(true);focusSection();toast(f.mode==='new'?'Section saved.':'Assessment added.')}
 
 /* ------------------------------------------------------------------ actions */
@@ -496,29 +554,30 @@ const ACT={
   cancel(){const old=draft,oldForm=form,some=old.pts.length||old.strokes.length;view='sections';size='peek';form=null;endDraft();render(true);
     if(some)toast('Selection discarded.','Undo',()=>{draft=old;form=oldForm;view='draw';render(true);setHand()})},
   torate(){form=form?.mode==='new'?form:newForm('new');view='form';render(true);setHand()},
-  addass(){form=form?.mode==='add'&&form.sid===sel?form:{...newForm('add'),sid:sel};view='form';render(true)},
+  addass(){form=form?.mode==='add'&&form.sid===sel?form:{...newForm('add'),sid:sel,...structuredClone(S.sections.find(x=>x.id===sel).traits)};form.grade??='';view='form';render(true)},
   formback(){if(form.mode==='new')view='draw';else{view='detail';size='half'}render(true);setHand()},
   saveform:saveForm,
   base(v){S.ui.base=v;save();if(v==='cyclosm'&&!tilesOK)probe();applyBase();render()},
   retry(){probe()},
   hidebanner(){$('banner').hidden=true;$('app').classList.remove('hasbanner')},
-  clearf(){S.ui.cond=[];S.ui.age=0;save();render()},
+  expect(v){S.ui.expect=S.ui.expect===v?'':v;save();render()},
+  theme(v){S.ui.theme=v;save();render()},
   reset(){confirmReset=true;render()},keep(){confirmReset=false;render()},
   doreset(){confirmReset=false;try{localStorage.removeItem(STORE)}catch{}S={sections:demoSections(),ui:UI0()};if(!tilesOK)probe();applyBase();render(true);fitAll();toast('Demo data reset.')},
   fit(){fitAll()},zin(){map?.zoomIn()},zout(){map?.zoomOut()}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,key=`[data-act="${a}"]`+(b.dataset.v?`[data-v="${b.dataset.v}"]`:'');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,key=(b.closest('#key')?'#key ':b.closest('#body')?'#body ':'')+`[data-act="${a}"]`+(b.dataset.v?`[data-v="${b.dataset.v}"]`:'');
   const had=document.activeElement===b;
   if(a.startsWith('rate-')){form.ratings[a.slice(5)]=b.dataset.v;delete form.err.ratings;render()}else ACT[a](b.dataset.v);
   if(had&&!b.isConnected&&document.activeElement===document.body)document.querySelector(key)?.focus({preventScroll:true})});
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg,v=t.dataset.v;if(!c)return;
   if(c==='row')S.ui.row[v]=t.checked;
   if(c==='ov')S.ui[v]=t.checked;
-  if(c==='fcond')S.ui.cond=t.checked?[...S.ui.cond,v]:S.ui.cond.filter(x=>x!==v);
-  if(c==='fage')S.ui.age=+v;
+  if(c==='expect')S.ui.expect=v;
   if(c==='f'){form[t.dataset.k]=t.value;delete form.err[t.dataset.k]}
   if(c==='tag'){const k=t.dataset.k;form[k]=t.checked?[...form[k],t.value]:form[k].filter(x=>x!==t.value);if(!form[k].includes(form[k+'Main']))form[k+'Main']=form[k][0]||''}
   if(!['f','tag'].includes(c))save();
   const id=t.id;render();$(id)?.focus({preventScroll:true})});
+document.addEventListener('toggle',e=>{if(e.target.id==='more'&&form)form.more=e.target.open},true);
 document.addEventListener('input',e=>{const k=e.target.dataset.in;if(k&&form)form[k]=e.target.value});
 
 /* Phone sheet: drag the handle, or tap it to step through the heights */
@@ -535,7 +594,7 @@ matchMedia('(max-width:599px)').addEventListener('change',()=>render());
 /* ------------------------------------------------------------------ map */
 const fc=f=>({type:'FeatureCollection',features:f}), ln=(c,p={})=>({type:'Feature',properties:p,geometry:{type:'LineString',coordinates:c}}), pt=(c,p={})=>({type:'Feature',properties:p,geometry:{type:'Point',coordinates:c}});
 const blob=([x,y,rx,ry],k,seed)=>{const r=rng(seed*331+7),a=r()*6,b=r()*6,o=[];for(let i=0;i<=48;i++){const t=i/48*2*Math.PI,w=k*(1+.16*Math.sin(3*t+a)+.09*Math.sin(5*t+b));o.push([x+rx*w*Math.cos(t),y+ry*w*Math.sin(t)])}return{type:'Feature',properties:{k},geometry:{type:'Polygon',coordinates:[o]}}};
-function padding(){const extra=$('banner').hidden?0:60;if(!phone())return{top:60+extra,bottom:60,left:wide.matches&&$('key').open?260:60,right:80};const a=$('app'),nav=a.classList.contains('busy')?0:112,ph=view==='form'?0:Math.min($('panel').offsetHeight||60,innerHeight*.58);
+function padding(){const extra=$('banner').hidden?0:60;if(!phone())return{top:60+extra,bottom:60,left:wide.matches&&$('key').open?325:60,right:80};const a=$('app'),nav=a.classList.contains('busy')?0:112,ph=view==='form'?0:Math.min($('panel').offsetHeight||60,innerHeight*.58);
   const want={peek:60,half:innerHeight*(nav?.46:.56),full:innerHeight*.5}[view==='draw'?'':size]||ph;return{top:110+extra,bottom:nav+want+30,left:36,right:64}}
 function fitCoords(c,max=14.5,duration=500){if(!map||!c.length)return;const xs=c.map(p=>p[0]),ys=c.map(p=>p[1]);map.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:padding(),maxZoom:max,duration})}
 const fitAll=ms=>fitCoords(S.sections.flatMap(s=>s.c),14.5,ms);
@@ -545,13 +604,16 @@ let pins=[];
 function pin(c,label,cls,onMove){const el=document.createElement('div');el.className='pin '+cls;el.innerHTML=`<b>${label}</b>`;
   const m=new maplibregl.Marker({element:el,draggable:!!onMove}).setLngLat(c).addTo(map);if(onMove)m.on('dragend',()=>{const q=m.getLngLat();onMove([q.lng,q.lat])});pins.push(m)}
 function paint(){if(!ready)return;const u=S.ui;
-  map.getSource('sections').setData(fc(S.sections.map(s=>{const v=verdict(s);return ln(s.c,{id:s.id,r:v.r,o:sel&&s.id!==sel?.2:v.faded?.28:1})})));
-  map.getSource('flags').setData(fc(S.sections.filter(s=>s.flag&&!onFoot()).map(s=>pt(s.flag,{id:s.id,o:sel&&s.id!==sel?.3:verdict(s).faded?.4:1}))));
-  const vis=(id,on)=>map.setLayoutProperty(id,'visibility',on?'visible':'none');
-  for(const k in ROW)vis('row-'+k,u.row[k]);
-  vis('surface',u.surface);
-  const show=u.mine&&view!=='draw'&&!(view==='form'&&form?.mode==='new');
-  for(const id of['sec-case','sec-hit','flags','sec-cross',...Object.keys(RATINGS).map(k=>'sec-'+k)])vis(id,show);
+  map.getSource('sections').setData(fc(S.sections.map(s=>{const e=est(s);return ln(s.c,{id:s.id,r:e.r,w:e.k==='likely'?THIN:LINES[e.r].w,o:sel&&s.id!==sel?.2:1})})));
+  map.getSource('flags').setData(fc(S.sections.filter(s=>s.flag&&!onFoot()).map(s=>pt(s.flag,{id:s.id,o:sel&&s.id!==sel?.3:1}))));
+  const vis=(id,on)=>map.setLayoutProperty(id,'visibility',on?'visible':'none'),t=u.theme,picking=view==='draw'||(view==='form'&&form?.mode==='new');
+  for(const k in ROW)vis('row-'+k,t==='row'&&u.row[k]);
+  map.setFilter('row-tag',['in',['get','type'],['literal',Object.keys(ROW).filter(k=>u.row[k])]]);vis('row-tag',t==='row');
+  for(const k in GROUPS)vis('surf-'+k,t==='surface');vis('surf-tag',t==='surface');vis('theme-case',t!=='mine');
+  const mine=t==='mine'&&!picking;
+  for(const id of['sec-case','flags','sec-hollow','sec-mark','sec-q',...Object.keys(LINES).map(k=>'sec-'+k)])vis(id,mine);
+  vis('sec-outline',t!=='mine'&&u.outline&&!picking);vis('sec-hit',!picking&&(mine||u.outline));
+  map.setPaintProperty('paths','line-width',picking?3.2:1.6);map.setPaintProperty('paths','line-color',picking?'#2b2430':'#6f6870');map.setPaintProperty('paths-case','line-width',picking?7:4);
   map.setFilter('sec-sel',['==',['get','id'],sel||'']);
   const r=result();map.getSource('draft').setData(fc(r?[ln(r.c)]:[]));
   pins.forEach(p=>p.remove());pins=[];
@@ -560,7 +622,7 @@ function paint(){if(!ready)return;const u=S.ui;
   else if(r){pin(r.c[0],'A','still');pin(r.c.at(-1),'B','still')}
   if(sel&&!draft){const s=S.sections.find(x=>x.id===sel);if(s){pin(s.c[0],'A','still');pin(s.c.at(-1),'B','still')}}}
 const radius=q=>{const p=map.project(q),w=map.unproject([p.x+SNAP_PX,p.y]);return Math.max(SNAP_M,dist(q,[w.lng,w.lat]))};
-const noSnap=()=>toast('No path close enough there.','Draw freehand',()=>{if(draft)ACT.mode('free')});
+const noSnap=()=>toast('The app has no path data here, even if the basemap shows a path. You can draw it instead.','Draw freehand',()=>{if(draft)ACT.mode('free')});
 function tap(q){const d=draft;if(d.mode==='free')return;const n=d.pts.length;
   if(n>1&&!d.arm){toast('Drag A or B to move it, or use the buttons.');return}
   const h=snap(q,radius(q));if(!h){noSnap();return}
@@ -571,7 +633,7 @@ function tap(q){const d=draft;if(d.mode==='free')return;const n=d.pts.length;
   d.arm=null;render()}
 
 function applyBase(){if(!ready)return;const want=S.ui.base==='cyclosm',on=want&&tilesOK===true;
-  map.setLayoutProperty('cyclosm','visibility',on?'visible':'none');$('mapwrap').classList.toggle('tiles',on);
+  map.setLayoutProperty('cyclosm','visibility',on?'visible':'none');for(const id of['hills','rivers','lake'])map.setLayoutProperty(id,'visibility',on?'none':'visible');$('mapwrap').classList.toggle('tiles',on);
   const b=want&&tilesOK===false;$('banner').hidden=!b;$('app').classList.toggle('hasbanner',b)}
 async function probe(){                          // ask for one tile first, so a blocked host never leaves a blank map
   try{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000),r=await fetch(TILES[0].replace('{z}/{x}/{y}','12/2027/1327'),{signal:c.signal});clearTimeout(t);tilesOK=r.ok}catch{tilesOK=false}
@@ -586,23 +648,25 @@ function startMap(){
       rivers:{type:'geojson',data:fc(RIVERS.map(c=>ln(c)))},lake:{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[...LAKE,LAKE[0]]]}}},
       area:{type:'geojson',data:ln([[BBOX[0],BBOX[1]],[BBOX[2],BBOX[1]],[BBOX[2],BBOX[3]],[BBOX[0],BBOX[3]],[BBOX[0],BBOX[1]]])},
       cyclosm:{type:'raster',tiles:TILES,tileSize:256,maxzoom:19,bounds:[BBOX[0]-.25,BBOX[1]-.15,BBOX[2]+.25,BBOX[3]+.15]},
-      paths:{type:'geojson',data:fc(Object.values(PATHS).map(p=>ln(p.c,{surface:p.surface})))},
+      paths:{type:'geojson',data:fc(Object.values(PATHS).map(p=>ln(p.c,{surface:p.surface,g:SURF[p.surface][1]})))},
       rows:{type:'geojson',data:fc(ROWS.map(r=>ln(r.c,{type:r.type})))},
       sections:{type:'geojson',data:fc([])},flags:{type:'geojson',data:fc([])},draft:{type:'geojson',data:fc([])}},
     layers:[{id:'bg',type:'background',paint:{'background-color':'#f3f1e8'}},
       {id:'hills',type:'fill',source:'hills',paint:{'fill-color':'#b99a63','fill-opacity':.15}},
       {id:'rivers',type:'line',source:'rivers',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#8dbbd6','line-width':['interpolate',['linear'],['zoom'],9,1.5,15,6]}},
       {id:'lake',type:'fill',source:'lake',paint:{'fill-color':'#a9cfe4'}},
-      {id:'cyclosm',type:'raster',source:'cyclosm',layout:{visibility:'none'},paint:{'raster-opacity':.8}},
+      {id:'cyclosm',type:'raster',source:'cyclosm',layout:{visibility:'none'},paint:{'raster-opacity':.6,'raster-saturation':-.55}},
       {id:'area',type:'line',source:'area',paint:{'line-color':'#8b7b8c','line-width':1.5,'line-dasharray':[4,3]}},
-      {id:'surface',type:'line',source:'paths',layout:{'line-join':'round','line-cap':'round',visibility:'none'},paint:{'line-width':11,'line-opacity':.6,'line-color':['match',['get','surface'],...Object.entries(SURF).flatMap(([k,v])=>[k,v[1]]),'#999']}},
+      {id:'sec-sel',type:'line',source:'sections',filter:['==',['get','id'],''],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffd83d','line-width':17}},
+      {id:'theme-case',type:'line',source:'paths',layout:{'line-join':'round','line-cap':'round',visibility:'none'},paint:{'line-color':'#fff','line-width':9}},
       {id:'paths-case',type:'line',source:'paths',layout:{'line-join':'round'},paint:{'line-color':'#fff','line-width':4}},
       {id:'paths',type:'line',source:'paths',layout:{'line-join':'round'},paint:{'line-color':'#6f6870','line-width':1.6}},
-      // Rights of way sit just beside the path, so they stay visible next to a section
-      ...Object.entries(ROW).map(([k,r])=>({id:'row-'+k,type:'line',source:'rows',filter:['==',['get','type'],k],layout:{'line-join':'round'},paint:{'line-color':r.c,'line-width':2.6,'line-offset':['interpolate',['linear'],['zoom'],10,2.5,13,6],...(r.d?{'line-dasharray':r.d}:{})}})),
-      {id:'sec-sel',type:'line',source:'sections',filter:['==',['get','id'],''],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffd83d','line-width':17}},
+      ...Object.entries(ROW).map(([k,o])=>({id:'row-'+k,type:'line',source:'rows',filter:['==',['get','type'],k],layout:{'line-join':'round',visibility:'none'},paint:{'line-color':o.c,'line-width':5}})),
+      ...Object.entries(GROUPS).map(([k,o])=>({id:'surf-'+k,type:'line',source:'paths',filter:['==',['get','g'],k],layout:{'line-join':'round','line-cap':o.cap||'butt',visibility:'none'},paint:{'line-color':o.c,'line-width':5,...(o.d?{'line-dasharray':o.d}:{})}})),
+      {id:'sec-outline',type:'line',source:'sections',layout:{'line-join':'round',visibility:'none'},paint:{'line-color':'#241a26','line-width':1.6,'line-gap-width':10}},
       {id:'sec-case',type:'line',source:'sections',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#fff','line-width':9,'line-opacity':['get','o']}},
-      ...Object.entries(RATINGS).map(([k,r])=>({id:'sec-'+k,type:'line',source:'sections',filter:['==',['get','r'],k],layout:{'line-join':'round','line-cap':r.cap||'butt'},paint:{'line-color':r.c,'line-width':r.w,'line-opacity':['get','o'],...(r.d?{'line-dasharray':r.d}:{})}})),
+      ...Object.entries(LINES).map(([k,r])=>({id:'sec-'+k,type:'line',source:'sections',filter:['==',['get','r'],k],layout:{'line-join':'round','line-cap':r.cap||'butt'},paint:{'line-color':r.c,'line-width':['get','w'],'line-opacity':['get','o'],...(r.d?{'line-dasharray':r.d}:{})}})),
+      {id:'sec-hollow',type:'line',source:'sections',filter:['in',['get','r'],['literal',['na','unsure']]],layout:{'line-join':'round'},paint:{'line-color':'#fff','line-width':4,'line-opacity':['get','o']}},
       {id:'sec-hit',type:'line',source:'sections',paint:{'line-color':'#000','line-opacity':0,'line-width':26}},
       {id:'draft-case',type:'line',source:'draft',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffd83d','line-width':13}},
       {id:'draft',type:'line',source:'draft',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#111','line-width':4.5}}]}});
@@ -614,6 +678,7 @@ function startMap(){
   for(const[n,x,y,k='']of PLACES){const el=document.createElement('div');el.className='place '+k;el.textContent=n;new maplibregl.Marker({element:el}).setLngLat([x,y]).addTo(map)}
   const far=()=>$('mapwrap').classList.toggle('far',map.getZoom()<11.3);map.on('zoom',far);far();
   map.on('load',()=>{
+    document.fonts?.load?.('700 24px "Source Sans 3"').catch(()=>{});
     const c=document.createElement('canvas');c.width=c.height=56;const g=c.getContext('2d');g.scale(2,2);
     g.beginPath();g.arc(14,14,12.5,0,7);g.fillStyle='#ffe27a';g.fill();g.lineWidth=2;g.strokeStyle='#241a26';g.stroke();
     g.fillStyle='#241a26';g.fillRect(9,7,2,15);g.beginPath();g.moveTo(11,7.5);g.lineTo(20,7.5);g.lineTo(17.4,11);g.lineTo(20,14.5);g.lineTo(11,14.5);g.fill();
@@ -621,10 +686,19 @@ function startMap(){
     map.addLayer({id:'flags',type:'symbol',source:'flags',layout:{'icon-image':'flag','icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'icon-opacity':['get','o']}},'sec-hit');
     const xc=document.createElement('canvas');xc.width=xc.height=28;const xg=xc.getContext('2d');xg.lineCap='round';
     for(const[col,w]of[['#fff',9],['#111',5]]){xg.strokeStyle=col;xg.lineWidth=w;xg.beginPath();xg.moveTo(6,6);xg.lineTo(22,22);xg.moveTo(22,6);xg.lineTo(6,22);xg.stroke()}
-    map.addImage('cross',xg.getImageData(0,0,28,28),{pixelRatio:2});
-    map.addLayer({id:'sec-cross',type:'symbol',source:'sections',filter:['==',['get','r'],'unfeasible'],layout:{'symbol-placement':'line','symbol-spacing':18,'icon-image':'cross','icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'icon-opacity':['get','o']}},'flags');
+    map.addImage('unfeasible',xg.getImageData(0,0,28,28),{pixelRatio:2});
+    const tag=(id,text,col,round)=>{const c=document.createElement('canvas');let g=c.getContext('2d');const font='700 24px "Source Sans 3",system-ui,sans-serif';g.font=font;const w=round?34:Math.ceil(g.measureText(text).width)+20;c.width=w+4;c.height=38;g=c.getContext('2d');
+      g.beginPath();g.roundRect(2,2,w,34,round?17:8);g.fillStyle=col;g.fill();g.lineWidth=3;g.strokeStyle='#fff';g.stroke();g.font=font;g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2+2,20);map.addImage(id,g.getImageData(0,0,c.width,38),{pixelRatio:2})};
+    tag('unsure','?','#4b4650',true);
+    for(const k in ROW)tag('row-'+k,ROW[k].tag,ROW[k].c);
+    for(const k in SURF)tag('surf-'+k,SURF[k][0],GROUPS[SURF[k][1]].c);
+    for(const[id,k,gap,turn]of[['sec-mark','unfeasible',18,'map'],['sec-q','unsure',60,'viewport']])
+      map.addLayer({id,type:'symbol',source:'sections',filter:['==',['get','r'],k],layout:{'symbol-placement':'line','symbol-spacing':gap,'icon-image':k,'icon-rotation-alignment':turn,'icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'icon-opacity':['get','o']}},'flags');
+    // The name is written on the line: once per path when zoomed out, repeated when zoomed in
+    for(const[id,src,img]of[['row-tag','rows',['concat','row-',['get','type']]],['surf-tag','paths',['concat','surf-',['get','surface']]]])
+      map.addLayer({id,type:'symbol',source:src,layout:{visibility:'none','symbol-placement':['step',['zoom'],'line-center',14,'line'],'symbol-spacing':200,'icon-image':img,'icon-rotation-alignment':'viewport','icon-padding':1}},'sec-hit');
     ready=true;applyBase();render();setHand();if(!draft)fitAll(0)});
-  map.on('click',e=>{const q=[e.lngLat.lng,e.lngLat.lat];if(view==='draw')return tap(q);if(view==='form'||!S.ui.mine||!ready)return;
+  map.on('click',e=>{const q=[e.lngLat.lng,e.lngLat.lat];if(view==='draw')return tap(q);if(view==='form'||!ready)return;
     const near=map.queryRenderedFeatures(e.point,{layers:['sec-hit','flags']}).map(f=>S.sections.find(s=>s.id===f.properties.id)).filter(Boolean).sort((a,b)=>onLine(a.c,q).d-onLine(b.c,q).d)[0];
     if(near)ACT.open(near.id)});
   /* freehand strokes, mouse or one finger */
@@ -635,12 +709,12 @@ function startMap(){
   const end=()=>{if(!stroke)return;const s=stroke;stroke=null;if(s.length<2){paint();return}remember();draft.strokes.push(s);render()};
   map.on('mousedown',begin);map.on('mousemove',move);window.addEventListener('mouseup',end);
   map.on('touchstart',begin);map.on('touchmove',move);map.on('touchend',end);map.on('touchcancel',()=>{stroke=null;paint()});
-  window.trailDemo={map,PATHS,at};               // handy in the console
+  window.trailDemo={map,PATHS,at,est,upgrade,sections:()=>S.sections};               // handy in the console
   probe()}
 
 /* ------------------------------------------------------------------ start */
 function start(d){load();
-  if(d?.view){({view,sel,draft,form,size}=d);if(d.sections)S.sections=d.sections}
+  if(d?.view){({view,sel,draft,form,size}=d);if(d.sections)S.sections=d.sections.map(upgrade);if(form)form={...newForm(form.mode),...form}}
   $('key').open=wide.matches;render();
   try{startMap()}catch(err){map=null;$('map').innerHTML='<p style="padding:110px 24px;color:#241a26;max-width:44ch">The map can’t start in this browser. You can still browse sections and add assessments.</p>'}}
 const hot=window.claude?.hot;

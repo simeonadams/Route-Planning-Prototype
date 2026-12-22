@@ -6,6 +6,7 @@ Each design point is marked:
 
 - **Decided**: agreed by the owner, or in the original brief.
 - **Proposed**: a recommendation nobody has agreed or tested yet.
+- **On trial**: built into the prototype to be tried out, and not yet confirmed.
 - **Open**: needs a decision.
 
 Last updated 22 December 2026. The prototype is `index.html`, and all its path data is invented.
@@ -20,7 +21,7 @@ The full version should answer three questions:
 2. What will it probably be like in the conditions I expect?
 3. What is on the route I am planning? (See section 7.)
 
-The prototype answers the first well, the second badly and the third not at all.
+The prototype answers the first, has a trial answer to the second, and does not attempt the third.
 
 ## 2. Decisions so far
 
@@ -32,6 +33,8 @@ The prototype answers the first well, the second badly and the third not at all.
 - **Decided: colour is never the only signal.** Every rating also has its own line pattern and a text label.
 - **Decided: legal status is shown separately from the verdict.** A path can ride well and still carry no right to cycle.
 - **Decided: footpath warnings depend on activity.** They apply to cycling, not running.
+- **Decided: conditions must not hide evidence.** The filter was replaced by the model in section 5.
+- **Decided: verdicts, rights of way and surface must be easy to tell apart.** The solution on trial is in section 5a.
 - **Decided: layout.** Map with a side panel on a laptop; full-screen map with a bottom sheet on a phone. Nothing needs hover.
 
 ## 3. What worked
@@ -40,7 +43,6 @@ The prototype answers the first well, the second badly and the third not at all.
 - Undo, and freehand as a way out when no path fits.
 - Legal status as a proportional bar with lengths, shown before rating.
 - Dated history with a "Shown on the map" marker, which explains why a line has its colour.
-- Rights of way drawn just beside the path, so they stay visible next to a verdict line.
 - Hiding other controls on a phone while selecting. The map needs all the space there.
 
 ## 4. What didn't work, and what changed
@@ -53,52 +55,54 @@ The prototype answers the first well, the second badly and the third not at all.
 - **Early taps could miss**, because the opening view was animated. It now opens in position.
 - **Back lost an unfinished assessment.** It is now kept.
 - **Footpath flags appeared for every activity.** They no longer show for running.
+- **The condition filter hid useful evidence.** The most important finding. See section 5.
+- **The map key was unreadable.** Several verdicts, rights of way and surfaces were all dark or brown solid lines. See section 5a.
+- **The "no path" message contradicted the map.** It now says the app has no data there. See section 6.
+- **The rating form was long.** Lasting facts now sit in their own part, closed when adding to an existing section.
+- **CyclOSM competed with the app's lines.** It is now faded and less colourful.
 
 ### Not fixed
 
-- **The condition filter hides useful evidence.** The most important finding. See section 5.
-- **Paths visible on the basemap may not exist to the app.** See section 6.
+- **Paths visible on the basemap may not exist to the app.** The message is better, but the cause remains. See section 6.
 - **Overlapping sections blur together** on the main map: one line shows through the gaps in another. Opening a section fades the others, but the overview needs a rule, such as side-by-side lines or one merged verdict per stretch.
-- **"Latest" can mislead.** One frozen day replaces a good summer verdict.
+- **"Latest" can still mislead** when no expected conditions are chosen, because one frozen day replaces a good summer verdict. Consider asking for expected conditions first.
 - **One rating covers a whole mixed section**, even where only part is rough or footpath. Offer to split where legal status or surface changes.
-- **"No recorded right of way" is too broad.** It covers public roads, permissive paths, paths with no known access and places with no data. These need separate labels.
-- **The rating form is long on a phone.** Ask for date, conditions and ratings first, with the rest under "More detail".
+- **"No right of way recorded" is too broad.** It covers public roads, permissive paths and paths with no known access. Only "not in the app's data" has been separated so far.
 - **There is no way to edit or delete** a section or assessment.
-- **CyclOSM competes with the verdict lines**, especially its blue and purple cycle routes. Fade it further or use a quieter basemap.
 
 ## 5. Rethinking conditions
 
 ### The problem
 
-The prototype treats conditions as a filter: choose "dry" and every damp, wet or frozen record disappears. That throws away evidence. If a path was good when damp, that says a lot about how it will be when dry.
+The first design treated conditions as a filter: choose "dry" and every damp, wet or frozen record disappeared. That threw away evidence. If a path was good when damp, that says a lot about how it will be when dry.
 
-The cause is that the design mixes three things that behave differently:
+The cause was that the design mixed three things that behave differently:
 
 - **What is always there**: surface, rocks, steps, steepness, unfeasibility.
 - **What changes with the weather**: mud, standing water, ice, softness.
 - **What the user wants to know**: what it will be like next time, which is a question about the future and not a search of past records.
 
-### Proposed: keep the observation, change the question
+### On trial: keep the observation, change the question
 
-Assessments stay as they are: dated, with the conditions seen. Replace the condition filter with one question, **"What conditions do you expect?"** Nothing is ever hidden. Each section shows the best available answer, and says how it was reached:
+Assessments stay dated, with the conditions seen. The filter is replaced by one question, **"What conditions do you expect?"** Nothing is ever hidden. Each section shows the best available answer, and says how it was reached:
 
 - **Seen**: assessed in those conditions.
 - **Inferred**: worked out from other conditions, naming the source, such as "likely good, from damp in April 2026".
 - **Unknown**: nothing useful either way. Say so, and show the nearest record.
 
-### Proposed inference rules
+### On trial: inference rules
 
 Dry, damp, wet and waterlogged form a scale. Frozen and snow do not belong on it.
 
 1. A verdict in wetter conditions sets a floor for drier ones. Good when damp suggests at least good when dry.
 2. A verdict in drier conditions sets a ceiling for wetter ones. Poor when dry suggests no better than poor when wet.
 3. A good dry verdict says little about wet. Show "unknown, was good when dry", never "good".
-4. With evidence on both sides, show the range. OK when damp and walk when waterlogged means wet is somewhere between OK and walk.
+4. With evidence on both sides, show the range. One step apart, such as good to OK, counts as inferred and is drawn as the worse of the two. Two or more steps apart counts as unknown, with the range in words.
 5. Frozen and snow are only ever reported as seen. They infer nothing about other conditions, and nothing infers them.
-6. Unfeasible applies in all conditions until the user changes it.
+6. Unfeasible applies in all conditions until a newer verdict replaces it.
 7. A direct observation beats an inference. Newer beats older.
 
-Rule 1 has exceptions. Sand and loose gravel can be worse when very dry, so ground type may need to switch the rule off. Test the rules against real assessments before trusting them.
+Rule 1 has an exception: it is switched off for dry when the main ground is sand or loose gravel, which can be worse when very dry. Test all the rules against real assessments before trusting them.
 
 ### Worked examples, from the demo data for gravel
 
@@ -106,20 +110,43 @@ Rule 1 has exceptions. Sand and loose gravel can be worse when very dry, so grou
 - **Mast track**: dry good, waterlogged walk. Expecting damp gives "between good and walk", which is honest but weak. It also flags the section as weather-sensitive.
 - **Quarry line**: damp good, waterlogged OK, frozen good. Expecting dry gives "likely good". The frozen record plays no part.
 
-### What this changes in the design
+### How it appears
 
-- **Section page**: lead with a strip across dry, damp, wet, waterlogged, frozen and snow, marking each verdict as seen, inferred or unknown. Dated history sits below it.
-- **Map**: keep the rating's colour and pattern, and lighten inferred lines. Avoid inventing more line patterns; there are already six ratings and four rights of way.
-- **Weather sensitivity**: a section whose verdict changes a lot between dry and wet is worth labelling. It can be calculated, not typed in.
-- **Lasting traits**: move ground, features and technical grade to the section, and let each assessment record what differed that day. This also shortens the form.
-- **Age**: stop using it to hide records. Show it, and let it lower confidence. Mud verdicts date quickly; "steep and rocky" does not.
-- **History search**: a plain filter on past records can still exist, inside the history list, where it is clearly a search.
+- **Section page**: leads with every condition for the chosen activity, each marked as seen, worked out or unknown, with its source. Dated history sits below.
+- **Map**: thick lines were seen, thin lines were worked out, and a hollow line with a question mark means assessed but unknown for these conditions. A plain hollow line means not assessed.
+- **"Depends on the weather"** appears when dry-to-waterlogged verdicts differ by two steps or more. It is calculated, not typed in.
+- **What's always there** (ground, features, grade, direction) belongs to the section. Each assessment records what varied that day, such as mud or ice.
+- **Mud moved** from the ground list to "that day", because it comes and goes.
+- **The age filter was removed.** Evidence over a year old says so, and is still used.
+
+### Still to try
+
+- Let age lower confidence. Mud verdicts date quickly; "steep and rocky" does not.
+- A plain search of past records inside the history list, once there are enough to need it.
 
 ### Open
 
-- Should unfeasible be a property of the section rather than a dated verdict? Proposed: yes, with the date it was set. Today it is dated, so a condition filter can hide it.
 - Is technical grade one value, or one per activity? Proposed: keep one, defined as how rough the ground is.
 - Are four steps from dry to waterlogged more than people can judge reliably? Try dry, damp, wet and waterlogged on real outings before fixing it.
+
+## 5a. Separating verdicts, rights of way and surface
+
+### The problem
+
+All three were drawn at once as coloured, patterned lines. Together with six ratings that made 17 line styles, and "not assessed", BOAT, compacted and gravel ended up as similar dark or brown lines. Better shades would not have fixed it: nobody can reliably match that many styles to a key.
+
+### On trial: one subject at a time
+
+- The map shows **My sections**, **Rights of way** or **Surface**, chosen from the key or the Layers tab. The key lists only what is showing.
+- Each view can therefore use strong, well-separated colours, and reuse them.
+- **Rights of way carry their name on the line**: FP, BW, RB, BOAT. The colour is a help, not the only clue.
+- **Surfaces also carry their name on the line**, such as Gravel or Grass, and are coloured in five groups: sealed, firm, loose, soft, rocky.
+- **My sections can be outlined** in the other two views, so they can still be found and opened.
+- **Not assessed is now a hollow line**, so it no longer looks like an ordinary path.
+
+### Cost and open question
+
+You can no longer see a verdict and its right of way at the same moment on the map. The footpath flag covers the case that matters most, and the section page shows both. If comparing them on the map turns out to matter, try a split view before putting the layers back together.
 
 ## 6. Why a visible path could not be assessed
 
@@ -127,9 +154,9 @@ Rule 1 has exceptions. Sand and loose gravel can be worse when very dry, so grou
 
 **Cause: a prototype limitation.** CyclOSM arrives as pictures. The app cannot tell that a line in a picture is a path. Taps snap only to a separate network, which in the prototype is 29 invented lines around Edale and the Hope Valley. They do not match the real paths drawn beneath them.
 
-**There is also a design fault.** The message, "No path close enough there", contradicts what the user can see and does not explain why. It should say the path is not in the app's data and offer freehand.
+**There was also a design fault, now fixed.** The message, "No path close enough there", contradicted what the user could see. It now says the app has no path data there, even if the basemap shows a path, and offers freehand. Paths that can be selected are also drawn darker while selecting.
 
-Freehand works in the meantime, but its legal status is also checked only against invented data, so it means nothing for a real path.
+Freehand works in the meantime. Where the app has no data, it now says it cannot tell the legal status, instead of implying there is no right of way.
 
 **For the full version:**
 
@@ -163,7 +190,7 @@ Freehand works in the meantime, but its legal status is also checked only agains
 ### What it depends on
 
 - The real network and rights of way (section 6).
-- The condition model (section 5). Without it, most stretches would come back as unknown.
+- The condition model (section 5), once tested. Without it, most stretches would come back as unknown.
 - Direction, since a section can be good down and poor up. Direction is only a free-text note today and would need to be structured.
 - Height data, for climbs. Not every GPX file includes it.
 - A weather source, if conditions are to be suggested. Rain over several previous days matters more than the forecast alone, and different ground dries at different speeds.
@@ -203,4 +230,7 @@ Not tested: a real phone, screen readers, colour-blind simulation, measured text
 - Tablet layout: stopped controls and messages overlapping.
 - After hands-on use: fixed hidden start points, early taps and lost form entries, and faded other sections when one is open.
 - Added trail running and the unfeasible rating, and made footpath warnings depend on activity.
-- Design review: recorded the condition rethink, the missing-path report and route checking. None of these is built yet.
+- Design review: recorded the condition rethink, the missing-path report and route checking.
+- Replaced the condition and age filters with expected conditions and inference, and split lasting facts from what varied that day.
+- Split the map into three views with names written on the lines, and faded CyclOSM.
+- Corrected the "no path" message and separated "no data" from "no right of way recorded".
