@@ -17,3 +17,6 @@ dist/
 .claude/settings.local.json
 .DS_Store
 Thumbs.db
+
+# Working files kept on this computer only (see HANDOVER.md)
+local/

@@ -12,6 +12,8 @@ Each design point is marked:
 
 Last updated 22 December 2026. The prototype is `index.html`, and all its path data is invented.
 
+**Picking this up again? Read [HANDOVER.md](HANDOVER.md) first.** It lists where work stopped and the questions waiting for the owner.
+
 **Start with section 5b.** How to display access, terrain and verdicts together is the hardest open problem.
 
 ## 1. What the product is for
@@ -272,7 +274,7 @@ Three simpler approaches were considered and set aside: trusting one source, whi
 **What each path stores (proposed):**
 
 - **Two answers**: can I cycle, and can I go on foot. Each is yes, no, dismount or unknown.
-- **The basis for each**: public right, permission, open access land, or owner's override.
+- **The basis for each**: public right, permission, open access land, or owner's override. Always say who a permission is for, because one path can be a public right on foot and permissive for bikes.
 - **The claims behind it**: source, what it says, its date, and when it was last checked.
 - **An override, if any**: the answer, the reason and the date. The claims underneath are kept.
 
@@ -392,6 +394,7 @@ First impressions, before the owner has tried it:
 
 ### Still to check
 
+- **The 396 m path from Burbage Bridge into Longshaw.** It is a public footpath with permission for bikes and horses, according to OpenStreetMap and the partnership's 2019 map. Whether that is still current needs confirming. Evidence is in [HANDOVER.md](HANDOVER.md).
 - With the partnership, whether its 2019 map is still current.
 - Each concessionary route on the partnership's map against OpenStreetMap, one by one.
 - What open data exists for access land, and its licence.
@@ -501,3 +504,4 @@ Not tested: a real phone, screen readers, colour-blind simulation, measured text
 - Display layer reviewed: the three views were rejected. Set out the problem again around the user's five decisions, checked CyclOSM's style code and Sheffield's data, and listed options. Nothing built.
 - Access model agreed in outline: one answer per path for cycling and for foot, from several sources, with an override and a change check. Eastern Moors routes confirmed from the partnership's map. CyclOSM no longer required.
 - Three display designs mocked up on the real Burbage valley. Both councils cross-checked against OpenStreetMap: Derbyshire's data has no permissive routes in this area.
+- Session closed with the mock-ups not yet reviewed. Traced the source of the permissive path into Longshaw, and wrote HANDOVER.md for the next session.
