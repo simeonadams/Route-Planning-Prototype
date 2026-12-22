@@ -217,7 +217,7 @@ It also arrives as pictures. Its path lines cannot be removed, restyled or corre
 
 **The Eastern Moors Partnership's own map agrees**, showing the same path as a concessionary bridleway for its full length.
 
-**So the answer is yes, you can cycle it**, by permission. Whether part of it is a byway does not change that answer, and the owner has confirmed that the distinction is not important. The path along the valley floor (`SHE/18`) is recorded only as a footpath. The council says its data is a working copy and not the legal definitive map.
+**So the answer is yes, you can cycle it**, by permission. Whether part of it is a byway does not change that answer, and the owner has confirmed that the distinction is not important. The path past Higger Tor and Carl Wark (`SHE/18`) is recorded only as a footpath. The council says its data is a working copy and not the legal definitive map.
 
 **OpenStreetMap largely agrees.** It tags parts of the route as `public_footpath;permissive_bridleway`, citing a sign at each end, and tags the short byway too. Not every piece is tagged the same way.
 
@@ -243,10 +243,21 @@ Points to carry into the design:
 
 **The lesson:** a landowner's own map can be the best source for a whole area, and beats every general map. It covers moorland that council data describes poorly. The app needs a way to bring in local sources like this one, area by area.
 
+### Finding 4: cross-checking both councils
+
+Burbage falls mainly under Sheffield's definitive map and the Eastern Moors mainly under Derbyshire's. Both councils' open data was compared with OpenStreetMap on 22 December 2026.
+
+- **Derbyshire's data has no permissive routes in this area.** It lists only footpaths, bridleways and restricted byways. Froggatt and Curbar Edges appear as **footpath**, and the concessionary routes on Big Moor and Flask Edge mostly do not appear at all. Sheffield's data does include permissive routes. This probably explains why the Eastern Moors routes are so often wrong elsewhere.
+- **OpenStreetMap already has most of them.** Over 4 km of Froggatt and Curbar Edges is tagged as both public footpath and permissive bridleway. Big Moor, Flask Edge and Ramsley Moor have long stretches tagged as permissive bridleway. These were compared by area, not route by route against the partnership's map.
+- **Derbyshire's lines came out about 110 m from OpenStreetMap's.** The likely cause is a map projection step in the council's download service. Moving them raised the match from 11% to 81% of points. Without that check, nearly every match would have failed without any warning.
+- **Matching by distance gives false disagreements.** Four short paths near Burbage first looked like conflicts between sources. All four were a neighbouring or crossing path matched to the wrong record. Each council record should be given to the one line that fits it best.
+
+**What this means:** OpenStreetMap is the best starting point here, the councils confirm legal rights, and landowner maps confirm permission.
+
 ### Sources, and what each is good for
 
 - **Council definitive maps**: the legal record of public rights. They are not a record of permission.
-- **Council open data**: a working copy of the above, usable by an app. Sheffield's is under the Open Government Licence and was last updated in October 2024. Derbyshire offers its whole network under the same licence. Barnsley's is listed by rowmaps.com, but its licence is not confirmed.
+- **Council open data**: a working copy of the above, usable by an app. Sheffield's is under the Open Government Licence and was last updated in October 2024. Derbyshire offers its whole network under the same licence, but without permissive routes in the area checked. Barnsley's is listed by rowmaps.com, but its licence is not confirmed.
 - **Landowners**, such as the Eastern Moors Partnership and National Trust: the authority on permissive routes. Usually a web page, leaflet, picture or sign, so someone has to enter it by hand.
 - **Open access land**: many of these moors can be walked or run on away from paths. That right is on foot and does not include cycling, so it affects only half of the answer. Whether national access land data can be used here needs checking.
 - **OS Explorer maps**: familiar, and show permissive routes, but can be out of date. A picture, under licence.
@@ -346,9 +357,25 @@ Use these to judge any option:
 7. Work on a phone, and for colour-blind users.
 8. Say where an answer came from in one tap.
 
-### Suggested next step
+### On trial: three mock-ups of Burbage
 
-Do not add another layer to the prototype. Make two or three still pictures of the **same real place**, the Burbage valley, using real lines from Sheffield's open data and OpenStreetMap. Use the Eastern Moors map to check the answers. Compare two or three ways of drawing the line and the band against the list above. It is a small, dense area with a footpath, a permissive bridleway, two byways and a known disagreement, so it will expose weak ideas quickly. Build only the one that survives.
+A private page draws the real valley three ways, with real paths and access and made-up verdicts. It is separate from the prototype.
+
+- **A. Line and band.** The line is access. A wide band behind it is the verdict.
+- **B. Coloured line.** Dashes show access and colour shows the verdict, in one line.
+- **C. Access with labels.** The map shows access only, with a small worded label for each verdict.
+
+All three use long dashes for bikes and feet, short dashes for feet only, and dots for not known. A verdict worked out rather than seen says "Likely". Tapping a path answers the five decisions in order, and stops after terrain if access is "no". Switches on the page try out open questions 1 to 3 below.
+
+First impressions, before the owner has tried it:
+
+- **A** shows access and verdict together without either hiding the other, and is the one to beat.
+- **B** is tidy, but one line carries two meanings.
+- **C** is the calmest, but does not show where a section ends until it is tapped.
+- Fading closed paths makes the few routes open to bikes stand out clearly. For running, nearly every path is open and the map gets busy.
+- Only four sections have verdicts, so crowding has not really been tested.
+
+**Next:** the owner chooses a design, or says what is wrong with all three. Only then change the prototype.
 
 ### Answered by the owner, 22 December 2026
 
@@ -366,12 +393,13 @@ Do not add another layer to the prototype. Make two or three still pictures of t
 ### Still to check
 
 - With the partnership, whether its 2019 map is still current.
-- How much of the Eastern Moors network is already tagged correctly in OpenStreetMap. The check failed because the server was busy.
+- Each concessionary route on the partnership's map against OpenStreetMap, one by one.
 - What open data exists for access land, and its licence.
-- Whether Derbyshire's and Barnsley's data include permissive routes, and Barnsley's licence.
+- Whether Barnsley's data includes permissive routes, and its licence.
+- Why Derbyshire's lines are offset, and the exact correction.
 - The exact OS 1:25,000 symbols for each type, from the official legend. Only "green dashes for footpath" was confirmed here. Also check whether copying the symbols raises licence issues.
 - A basemap with contours but no paths, and its cost.
-- How well OpenStreetMap is tagged away from well-mapped Burbage.
+- How well OpenStreetMap is tagged beyond Burbage and the Eastern Moors.
 
 ### Where this came from
 
@@ -472,3 +500,4 @@ Not tested: a real phone, screen readers, colour-blind simulation, measured text
 - Corrected the "no path" message and separated "no data" from "no right of way recorded".
 - Display layer reviewed: the three views were rejected. Set out the problem again around the user's five decisions, checked CyclOSM's style code and Sheffield's data, and listed options. Nothing built.
 - Access model agreed in outline: one answer per path for cycling and for foot, from several sources, with an override and a change check. Eastern Moors routes confirmed from the partnership's map. CyclOSM no longer required.
+- Three display designs mocked up on the real Burbage valley. Both councils cross-checked against OpenStreetMap: Derbyshire's data has no permissive routes in this area.
