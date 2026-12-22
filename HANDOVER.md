@@ -1,17 +1,18 @@
 # Handover: where we stopped
 
-22 December 2026. Read this first, then `DESIGN.md`. Section 5b covers the hardest problem and most of the recent work.
+22 December 2026. Read this first, then `ARCHITECT.md`. `DESIGN.md` has the detail.
 
 ## Where things stand
 
-- **Line and band is chosen and built into the prototype.** The three-view map is gone. The owner has not yet reviewed the built version.
+- **The prototype is finished and approved.** The owner wants no further development on it.
+- **[ARCHITECT.md](ARCHITECT.md) hands it over to the architect** for the server version: requirements, decisions and reasons, data model, open questions.
 - **The prototype uses invented paths**, because it is public. The Burbage trial page uses real paths with invented verdicts, and is private.
 
 ## Where to start next time
 
-1. Ask the owner to try the live prototype, on a phone as well, then go through the questions below.
-2. Record the answers in `DESIGN.md`.
-3. Agree what comes next. **Claude's suggestion, not agreed:** real paths for a small area, in a private repository, so real verdicts can go in safely (`DESIGN.md` sections 6 and 8).
+1. Do not develop `index.html` unless the owner asks.
+2. Answer questions from the architect, and record any new decision in `DESIGN.md` and `ARCHITECT.md`.
+3. Ask the owner what they found on the signs at Burbage Bridge, described below.
 
 ## Links
 
@@ -42,18 +43,7 @@ In all three, long dashes mean bikes and feet, short dashes mean feet only, and 
 
 ## Questions for the owner
 
-**About the prototype**
-
-1. Does line and band work as well on whole sections as it did on the trial page?
-2. When two sections overlap, which verdict should show?
-3. What should come next: real paths, or more work on the design?
-
-**Wider**
-
-4. Should the map show open access land when the activity is running?
-5. Are the proposed rules for combining sources right? See "one answer, from many sources" in section 5b.
-6. Is a six-monthly check for changes, plus a two-yearly re-check of permissive routes, about right?
-7. Older open points are in `DESIGN.md`, sections 4, 5 and 7.
+They are now in [ARCHITECT.md, section 7](ARCHITECT.md#7-open-questions).
 
 ## Accepted, with a check to come: the path from Burbage Bridge into Longshaw
 

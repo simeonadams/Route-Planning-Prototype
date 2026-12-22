@@ -10,7 +10,8 @@ plain schematic. CyclOSM can be chosen on the Map tab.
 
 The dashed line shows who may use a path. The band behind it shows a verdict or the surface.
 
-See [DESIGN.md](DESIGN.md) for the design decisions, what worked, what didn't, and the
-proposals for a full version.
+The prototype is finished. It is the reference for a full version with a server.
 
-[HANDOVER.md](HANDOVER.md) says where work stopped and what is still to be decided.
+- [ARCHITECT.md](ARCHITECT.md): start here to build the full version.
+- [DESIGN.md](DESIGN.md): the detailed record of decisions, evidence and rejected options.
+- [HANDOVER.md](HANDOVER.md): working notes on where things stopped.

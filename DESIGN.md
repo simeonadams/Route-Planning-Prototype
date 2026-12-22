@@ -12,7 +12,7 @@ Each design point is marked:
 
 Last updated 22 December 2026. The prototype is `index.html`, and all its path data is invented.
 
-**Picking this up again? Read [HANDOVER.md](HANDOVER.md) first.** It lists where work stopped and the questions waiting for the owner.
+**The prototype is finished, and no further development is planned on it.** Building the server version? Read [ARCHITECT.md](ARCHITECT.md) first. This file is the detailed record behind it.
 
 **Start with section 5b.** It covers how access, terrain and verdicts are shown together. The chosen design, line and band, is now in the prototype.
 
@@ -52,6 +52,8 @@ The prototype answers the first, has a trial answer to the second, and does not 
 - **Decided: surface is off by default**, and written surface labels are rejected as clunky.
 - **Decided: one switch for what the bands show**, verdict or surface, each with its own colours and key. The owner's idea. The surface groups are "good to start", so expect to adjust them.
 - **Decided: a split is a mark, moved by dragging its marker on the map.** The slider was rejected. See section 5b.
+- **Decided: where sections overlap, the most recent verdict shows.** For the full version.
+- **Decided: the prototype is finished.** It stays as the reference for the server version.
 - **Decided: layout.** Map with a side panel on a laptop; full-screen map with a bottom sheet on a phone. Nothing needs hover.
 
 ## 3. What worked
@@ -88,10 +90,11 @@ The prototype answers the first, has a trial answer to the second, and does not 
 ### Not fixed
 
 - **Paths visible on the basemap may not exist to the app.** The message is better, but the cause remains. See section 6.
-- **Overlapping sections hide each other.** Bands are now solid tints, so they no longer mix into a third colour, but the one drawn last wins. The overview still needs a rule, such as side-by-side bands or one merged verdict per stretch.
+- **Overlapping sections hide each other.** Decided: the most recent verdict should show. Not built: the prototype shows whichever was drawn last.
 - **"Latest" can still mislead** when no expected conditions are chosen, because one frozen day replaces a good summer verdict. Consider asking for expected conditions first.
 - **The app does not offer to split** where access or surface changes. Splitting by hand works.
 - **There is no way to edit or delete** a section or assessment.
+- **The basemap has no contours.** Noticed by the owner. The Burbage trial page has them, and the full version needs them.
 
 ## 5. Rethinking conditions
 
@@ -594,3 +597,4 @@ Not tested: a real phone, screen readers, colour-blind simulation, measured text
 - Built a second trial page: design A with up to 189 invented verdicts, a full "who says so", and splitting. Bands cope with crowding; labels do not when running. The prototype is still unchanged.
 - Owner feedback on the trial page: verdict labels and band patterns removed, splits dragged on the map instead of by slider, "who says so" accepted. Surface labels replaced by a switch between verdict and surface bands, on trial.
 - Owner confirmed dragging and the verdict or surface switch, and accepted the surface groups as a start. Line and band built into `index.html`, replacing the three views.
+- Owner approved the built prototype, noting that contours are missing. Agreed that the most recent verdict wins where sections overlap. Development stopped, and ARCHITECT.md written to hand over to the server architect.
