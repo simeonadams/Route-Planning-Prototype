@@ -57,7 +57,9 @@ In all three, long dashes mean bikes and feet, short dashes mean feet only, and 
 7. Is a six-monthly check for changes, plus a two-yearly re-check of permissive routes, about right?
 8. Older open points are in `DESIGN.md`, sections 4, 5 and 7.
 
-## Open question: the path from Burbage Bridge into Longshaw
+## Accepted, with a check to come: the path from Burbage Bridge into Longshaw
+
+**Decided by the owner, 22 December 2026:** the Eastern Moors Partnership's permission is good enough. Treat the path as open to bikes by permission. The owner will check the signs on their next visit.
 
 **Raised by the owner:** at the southern end of the Burbage path, across the road, a 396 m path runs into the Longshaw Estate towards Fox House. The mock-up marks it as permissive. Is that for feet or for bikes, and who says so?
 
@@ -74,10 +76,7 @@ In all three, long dashes mean bikes and feet, short dashes mean feet only, and 
 - In April 2023 it was edited again in a [National Trust path project](https://wiki.openstreetmap.org/wiki/Organised_Editing/Activities/National_Trust_Paths), which kept the bike permission.
 - It still carries `source:bicycle=survey`, but that note dates from the 2015 "no". **It does not support today's "permissive".**
 
-**Still open:** the two sources agree, but the partnership's map is nearly eight years old and permission can be withdrawn. Before relying on it:
-
-- check the signs at both ends for bikes, horses and any "Please Dismount" notice
-- ask the National Trust at Longshaw or the Eastern Moors Partnership whether the 2019 map is current
+**To check on the visit:** the signs at both ends, for bikes, horses and any "Please Dismount" notice. The partnership's map is nearly eight years old and permission can be withdrawn. Ask the owner what they found, and record it with the date.
 
 **What it means for the design**
 

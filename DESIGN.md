@@ -394,7 +394,7 @@ First impressions, before the owner has tried it:
 
 ### Still to check
 
-- **The 396 m path from Burbage Bridge into Longshaw.** It is a public footpath with permission for bikes and horses, according to OpenStreetMap and the partnership's 2019 map. Whether that is still current needs confirming. Evidence is in [HANDOVER.md](HANDOVER.md).
+- **The 396 m path from Burbage Bridge into Longshaw.** It is a public footpath with permission for bikes and horses, according to OpenStreetMap and the partnership's 2019 map. The owner accepts this and will check the signs on their next visit. Evidence is in [HANDOVER.md](HANDOVER.md).
 - With the partnership, whether its 2019 map is still current.
 - Each concessionary route on the partnership's map against OpenStreetMap, one by one.
 - What open data exists for access land, and its licence.
@@ -505,3 +505,4 @@ Not tested: a real phone, screen readers, colour-blind simulation, measured text
 - Access model agreed in outline: one answer per path for cycling and for foot, from several sources, with an override and a change check. Eastern Moors routes confirmed from the partnership's map. CyclOSM no longer required.
 - Three display designs mocked up on the real Burbage valley. Both councils cross-checked against OpenStreetMap: Derbyshire's data has no permissive routes in this area.
 - Session closed with the mock-ups not yet reviewed. Traced the source of the permissive path into Longshaw, and wrote HANDOVER.md for the next session.
+- Owner accepted the Eastern Moors Partnership's permission for the path into Longshaw, with signs to be checked on site.
