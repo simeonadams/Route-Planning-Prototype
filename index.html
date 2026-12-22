@@ -126,7 +126,8 @@ textarea{min-height:84px;resize:vertical}
 .sect{margin:0 0 22px}
 #demo{padding-top:14px;border-top:1px solid var(--line)}
 
-@media(min-width:600px) and (max-width:899px){#app{grid-template-columns:minmax(0,1fr) 320px}}
+@media(min-width:600px) and (max-width:899px){#app{grid-template-columns:minmax(0,1fr) 320px}#key,#tools{bottom:84px}#app #toast{left:calc(50% - 160px);max-width:calc(100% - 344px)}}
+@media(min-width:900px){#toast{left:calc(50% - 190px)}}
 /* Phone: full-screen map, bottom sheet */
 @media(max-width:599px){
   :root{--nav:112px}
