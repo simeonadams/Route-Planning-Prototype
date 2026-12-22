@@ -1,0 +1,19 @@
+# Secrets
+.env
+.env.*
+*.pem
+credentials*.json
+token*.json
+# Dependencies and builds
+node_modules/
+.venv/
+__pycache__/
+dist/
+# Real ride data must never go in this repo
+*.gpx
+*.fit
+*.tcx
+# Local tools and OS files
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
