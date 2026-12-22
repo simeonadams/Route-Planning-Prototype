@@ -5,23 +5,24 @@
 ## Where things stand
 
 - **The owner likes the overall concept** and feels it is getting close. A lot is still undecided.
-- **The owner has not yet reviewed the mock-ups.** Nothing about A, B or C below is agreed.
-- **The prototype (`index.html`) is unchanged.** It still has the three-view map that was rejected. Do not change it until a display design is chosen.
+- **The owner chose design A, line and band.** Closed paths fade, permissive routes are not marked as long as "who says so" is complete, and surface is a switch that starts off.
+- **A second trial page is ready and not yet reviewed.** It tests crowding, and splitting a path where the ground changes.
+- **The prototype (`index.html`) is unchanged.** It still has the three-view map that was rejected.
 
 ## Where to start next time
 
-1. Ask the owner to try the mock-ups, then go through the questions below.
+1. Ask the owner to try the line and band trial, then go through the questions below.
 2. Record the answers in `DESIGN.md`.
-3. Test the chosen design with many more verdicts, because crowding is untested.
-4. Only then build it into the prototype.
+3. With the owner's agreement, build the design into the prototype.
 
 ## Links
 
-- [Burbage display mock-ups](https://claude.ai/artifact/AN8icvdXA3HkwX8cFSsDj6): private, opens only for the owner.
+- [Line and band trial](https://claude.ai/artifact/Uf51LohMvDmqSPMvdJ8UvN): private, opens only for the owner. **Review this one.**
+- [First mock-ups, A, B and C](https://claude.ai/artifact/AN8icvdXA3HkwX8cFSsDj6): private, opens only for the owner.
 - [Live prototype](https://simeonadams.github.io/Route-Planning-Prototype/): public.
 - [Prototype as a private page](https://claude.ai/artifact/WMziyzrNstXnv3kbM9neKj).
 
-## The mock-ups
+## The first mock-ups
 
 A map of the real Burbage valley drawn three ways. The paths and access are real, and the verdicts are made up. Switch design, activity, and dry or wet ground, then tap a path. It answers the owner's five decisions in order, and stops after terrain if access is "no".
 
@@ -31,7 +32,7 @@ A map of the real Burbage valley drawn three ways. The paths and access are real
 | **B. Coloured line** | Dashes show access, colour shows the verdict | One line carries two meanings |
 | **C. Labels** | The map shows access only, with a small label per verdict | You can't see where a section ends until you tap it |
 
-**Claude's suggestion, not agreed:** A. Access and verdict show together, and the line never changes with the weather.
+**Chosen by the owner:** A, because it is clean.
 
 In all three, long dashes mean bikes and feet, short dashes mean feet only, and dots mean not known.
 
@@ -43,12 +44,12 @@ In all three, long dashes mean bikes and feet, short dashes mean feet only, and 
 
 ## Questions for the owner
 
-**About the mock-ups**
+**About the line and band trial**
 
-1. Which design works best, or what is wrong with all three?
-2. Should paths that can't be ridden fade or disappear? Try "Hide closed paths".
-3. Should permissive routes be marked on the map, or is it enough to see that on tapping? Try "Mark permissive routes".
-4. Should surface show while browsing? Try "Show surface on the map".
+1. Does splitting work as you would expect? It stays one path, with a surface and verdict for each stretch.
+2. For running, labels crowd the map. When zoomed out, should only the selected path and poor, walk and unfeasible verdicts be labelled?
+3. Should the bands carry patterns, so colour is not the only signal? Try "Add patterns to the bands".
+4. Is "who says so" complete enough?
 
 **Wider**
 
@@ -81,9 +82,9 @@ In all three, long dashes mean bikes and feet, short dashes mean feet only, and 
 **What it means for the design**
 
 - "Permissive" on its own is ambiguous. The app must always say **who** the permission is for, such as "Bikes: by permission. On foot: public right."
-- The mock-up falls short here. It shows only the chosen activity, and does not list the partnership's map as a source for this path.
+- The first mock-up fell short here. The line and band trial now shows both answers and lists the partnership's map for this path.
 - A source note can outlive the fact it supported. Check when a tag last changed, not just that it has a source.
 
 ## Files on the owner's computer only
 
-The `local/` folder in this project is not on GitHub. It holds the mock-up page, the map data and scripts behind it, and the prototype's test scripts. The scripts contain paths to a temporary folder that need updating before they run again. Everything needed to continue the discussion is in this file and `DESIGN.md`.
+The `local/` folder in this project is not on GitHub. It holds both mock-up pages (the trial is built from `a.src.html` by `build-a.mjs`), the map data and scripts behind it, and the prototype's test scripts. The scripts contain paths to a temporary folder that need updating before they run again. Everything needed to continue the discussion is in this file and `DESIGN.md`.

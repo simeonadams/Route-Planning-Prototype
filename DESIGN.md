@@ -46,6 +46,11 @@ The prototype answers the first, has a trial answer to the second, and does not 
 - **Decided: permission counts as yes.** A permissive path can be used without asking. It differs from a right only in that it can be withdrawn.
 - **Decided: there will be a process for spotting changes** in the sources, though they are rare.
 - **Decided: CyclOSM can be replaced** by a cleaner basemap carrying the app's own access lines.
+- **Decided: the map uses design A, line and band.** The line is access and the band behind it is the verdict. See section 5b.
+- **Decided: paths closed to the chosen activity fade.** They do not disappear.
+- **Decided: permissive routes carry no mark on the map**, as long as "who says so" is complete.
+- **Decided: surface on the map is a switch, off by default.**
+- **Requested: mark a change part way along a path.** Splitting is on trial. See "Splitting a path" in section 5b.
 - **Decided: layout.** Map with a side panel on a laptop; full-screen map with a bottom sheet on a phone. Nothing needs hover.
 
 ## 3. What worked
@@ -78,7 +83,7 @@ The prototype answers the first, has a trial answer to the second, and does not 
 - **Paths visible on the basemap may not exist to the app.** The message is better, but the cause remains. See section 6.
 - **Overlapping sections blur together** on the main map: one line shows through the gaps in another. Opening a section fades the others, but the overview needs a rule, such as side-by-side lines or one merged verdict per stretch.
 - **"Latest" can still mislead** when no expected conditions are chosen, because one frozen day replaces a good summer verdict. Consider asking for expected conditions first.
-- **One rating covers a whole mixed section**, even where only part is rough or footpath. Offer to split where legal status or surface changes.
+- **One rating covers a whole mixed section**, even where only part is rough or footpath. Offer to split where legal status or surface changes. Splitting by hand is on trial in section 5b.
 - **"No right of way recorded" is too broad.** It covers public roads, permissive paths and paths with no known access. Only "not in the app's data" has been separated so far.
 - **There is no way to edit or delete** a section or assessment.
 
@@ -164,7 +169,7 @@ You can no longer see a verdict and its right of way at the same moment on the m
 
 ## 5b. The display problem: five decisions, many sources
 
-**Status: partly decided. This is the hardest problem in the project.** How access is worked out is now settled in outline; how to draw everything together is still open. The one-subject-at-a-time views in section 5a were tried and did not solve it.
+**Status: partly decided. This is the hardest problem in the project.** How access is worked out is now settled in outline; the owner has chosen how to draw it, and that design is being tested for crowding. The one-subject-at-a-time views in section 5a were tried and did not solve it.
 
 ### The challenge
 
@@ -367,7 +372,7 @@ A private page draws the real valley three ways, with real paths and access and 
 - **B. Coloured line.** Dashes show access and colour shows the verdict, in one line.
 - **C. Access with labels.** The map shows access only, with a small worded label for each verdict.
 
-All three use long dashes for bikes and feet, short dashes for feet only, and dots for not known. A verdict worked out rather than seen says "Likely". Tapping a path answers the five decisions in order, and stops after terrain if access is "no". Switches on the page try out open questions 1 to 3 below.
+All three use long dashes for bikes and feet, short dashes for feet only, and dots for not known. A verdict worked out rather than seen says "Likely". Tapping a path answers the five decisions in order, and stops after terrain if access is "no". Switches on the page tried out surface, hiding closed paths and marking permissive routes.
 
 First impressions, before the owner has tried it:
 
@@ -377,19 +382,65 @@ First impressions, before the owner has tried it:
 - Fading closed paths makes the few routes open to bikes stand out clearly. For running, nearly every path is open and the map gets busy.
 - Only four sections have verdicts, so crowding has not really been tested.
 
-**Next:** the owner chooses a design, or says what is wrong with all three. Only then change the prototype.
+**Outcome:** the owner chose A, because it is clean. B and C are set aside.
+
+### On trial: crowding, and splitting a path
+
+A second private page draws design A alone, with invented verdicts on up to nearly all paths. Counts are for the whole valley with "nearly all" chosen.
+
+- **Bikes: no crowding.** Few paths are open to bikes, so there are 17 verdicts for gravel and 13 fit a label at the widest view.
+- **Running: the bands hold up, but the labels do not.** There are 189 verdicts and 96 fit a label at the widest view. The labels take over the map and hide junctions. Zooming in helps.
+- **Bands without a label rely on colour alone**, which breaks a decision in section 2. The page has a switch to add a pattern to each band. It is off to begin with, and needs the owner's view.
+- **Proposed:** when zoomed out, label only the selected path and the verdicts that would change a plan (poor, walk, unfeasible). Show the rest on zooming in. Use band patterns so colour is never the only signal.
+
+### Splitting a path
+
+**Requested by the owner:** if a path is one line on the map but changes significantly part way, mark the change by hand or split it.
+
+**Proposed, and working on the trial page:** do both with one action. A split is a **mark on the path**, not a cut into separate paths.
+
+- The path keeps one name, one access answer and one set of sources. The access line does not change.
+- Each stretch between marks has its own surface and its own verdicts.
+- A corrected surface is an override: it says "your correction" and still shows what OpenStreetMap says.
+- Any number of splits. Each can be moved or removed, and changes can be undone.
+- After a split, both stretches start with the old verdict, labelled "carried over from before the split", until each is rated again.
+
+Why not separate paths: access would have to be stored and checked twice, and the past verdicts would have to belong to one half or be copied.
+
+**Limits and points to settle:**
+
+- OpenStreetMap already breaks a path where its own tags change, so many changes need no mark.
+- If **access** changes part way, such as a "Please Dismount" stretch, the same mark could carry an access override. Not built.
+- Removing a split on the trial page keeps the longer stretch's answers. The full app must keep both histories.
+- Marks must be stored as positions on the app's own copy of the line, so an OpenStreetMap edit cannot move them (section 8).
+
+### "Who says so" must be complete
+
+This is the condition for not marking permissive routes on the map. Every path must show:
+
+- the answer for bikes **and** for feet, whichever activity is chosen
+- whether each is a right or a permission, and who gives it
+- every source, what it says, and its date where there is one
+- when OpenStreetMap is the only source for a permission, that it is the only one
+- anything still to be checked, such as the signs on the path into Longshaw
+
+The trial page does this, except that only the partnership's map has a date. The dates of the council records and OpenStreetMap tags still need adding.
 
 ### Answered by the owner, 22 December 2026
 
 - **Which Burbage route?** The path below Burbage Rocks.
 - **Does permission count the same as a right?** Yes. Permission has already been granted and needs no asking, but it can be revoked.
+- **Which design?** A, line and band.
+- **Fade or hide closed paths?** Fade.
+- **Mark permissive routes on the map?** No, if "who says so" is complete.
+- **Surface while browsing?** A switch, off by default.
 - **Is CyclOSM needed?** No. Contours and general mapping are useful, but a cleaner basemap with the app's own access lines is fine.
 
 ### Questions still open
 
-1. Should terrain show on the map while browsing, or only for a selected path?
-2. Should paths not open to the chosen activity fade, or disappear?
-3. Is it enough to see "by permission" on tapping, or should the line carry a small cue?
+1. Does splitting work as proposed, with one path and several stretches?
+2. When zoomed out, should labels show only for the selected path and for poor, walk and unfeasible?
+3. Should the bands carry patterns?
 4. Should the map show open access land when the activity is running?
 
 ### Still to check
@@ -506,3 +557,5 @@ Not tested: a real phone, screen readers, colour-blind simulation, measured text
 - Three display designs mocked up on the real Burbage valley. Both councils cross-checked against OpenStreetMap: Derbyshire's data has no permissive routes in this area.
 - Session closed with the mock-ups not yet reviewed. Traced the source of the permissive path into Longshaw, and wrote HANDOVER.md for the next session.
 - Owner accepted the Eastern Moors Partnership's permission for the path into Longshaw, with signs to be checked on site.
+- Owner chose design A, with closed paths faded, no mark for permissive routes, and surface as a switch that starts off. Asked for a way to mark a change part way along a path.
+- Built a second trial page: design A with up to 189 invented verdicts, a full "who says so", and splitting. Bands cope with crowding; labels do not when running. The prototype is still unchanged.
