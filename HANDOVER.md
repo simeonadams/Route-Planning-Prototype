@@ -4,23 +4,21 @@
 
 ## Where things stand
 
-- **The owner likes the overall concept** and feels it is getting close. A lot is still undecided.
-- **The owner chose design A, line and band.** Closed paths fade, permissive routes are not marked as long as "who says so" is complete, and surface is a switch that starts off.
-- **The line and band trial has been reviewed once and revised.** Verdict labels and patterns are gone, splits are dragged on the map, and the bands switch between verdict and surface. "Who says so" is accepted. The revision has not been reviewed.
-- **The prototype (`index.html`) is unchanged.** It still has the three-view map that was rejected.
+- **Line and band is chosen and built into the prototype.** The three-view map is gone. The owner has not yet reviewed the built version.
+- **The prototype uses invented paths**, because it is public. The Burbage trial page uses real paths with invented verdicts, and is private.
 
 ## Where to start next time
 
-1. Ask the owner to try the line and band trial, then go through the questions below.
+1. Ask the owner to try the live prototype, on a phone as well, then go through the questions below.
 2. Record the answers in `DESIGN.md`.
-3. With the owner's agreement, build the design into the prototype.
+3. Agree what comes next. **Claude's suggestion, not agreed:** real paths for a small area, in a private repository, so real verdicts can go in safely (`DESIGN.md` sections 6 and 8).
 
 ## Links
 
-- [Line and band trial](https://claude.ai/artifact/Uf51LohMvDmqSPMvdJ8UvN): private, opens only for the owner. **Review this one.**
+- [Line and band trial](https://claude.ai/artifact/Uf51LohMvDmqSPMvdJ8UvN): private, opens only for the owner.
 - [First mock-ups, A, B and C](https://claude.ai/artifact/AN8icvdXA3HkwX8cFSsDj6): private, opens only for the owner.
 - [Live prototype](https://simeonadams.github.io/Route-Planning-Prototype/): public.
-- [Prototype as a private page](https://claude.ai/artifact/WMziyzrNstXnv3kbM9neKj).
+- [Older private copy of the prototype](https://claude.ai/artifact/WMziyzrNstXnv3kbM9neKj): still has the three-view map.
 
 ## The first mock-ups
 
@@ -44,11 +42,11 @@ In all three, long dashes mean bikes and feet, short dashes mean feet only, and 
 
 ## Questions for the owner
 
-**About the line and band trial**
+**About the prototype**
 
-1. Does dragging the white circles feel right, especially on a phone?
-2. Does switching the bands between verdict and surface work? Are the surface groups right?
-3. Is this ready to build into the prototype?
+1. Does line and band work as well on whole sections as it did on the trial page?
+2. When two sections overlap, which verdict should show?
+3. What should come next: real paths, or more work on the design?
 
 **Wider**
 

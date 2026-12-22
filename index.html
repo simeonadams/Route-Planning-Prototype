@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Trail catalogue prototype</title>
-<meta name="claude:search" content="A clickable prototype of a private trail catalogue: a map of local paths where a rider records a dated verdict on each section for road, gravel and mountain bikes, and for trail running. You select a section by tapping two points, rate it, read its history, and switch activity, choose the conditions you expect, and view the map by verdict, right of way or surface. Map with a side panel on desktop and a bottom sheet on phones. All data is synthetic.">
+<meta name="claude:search" content="A clickable prototype of a private trail catalogue: a map of local paths where a rider records a dated verdict on each section for road, gravel and mountain bikes, and for trail running. A dashed line shows who may use each path and a coloured band behind it shows the verdict or the surface. You tap a path to read its access, terrain and verdict, select a section by tapping two points, rate it, split it where the ground changes, and choose the conditions you expect. Map with a side panel on desktop and a bottom sheet on phones. All data is synthetic.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
@@ -64,7 +64,7 @@ button.link{border:0;background:none;padding:8px 4px;color:var(--pri);text-decor
 #key ul{list-style:none;margin:0;padding:0 12px 6px}
 #key li{display:flex;align-items:center;gap:9px;padding:2px 0}
 #key .sub{padding:4px 12px 2px;font-weight:700}
-.sw{flex:none;width:46px;height:14px;background:#fff;border-radius:3px;display:block}
+.sw{flex:none;width:46px;height:14px;background:#f3f1e8;border-radius:3px;display:block}
 #tools{position:absolute;z-index:2;right:12px;bottom:44px;display:grid;gap:6px}
 #tools button{width:46px;height:46px;padding:0;background:#fff;color:#241a26;border-color:#b9adb9;display:grid;place-items:center}
 .maplibregl-ctrl-bottom-left{z-index:2}
@@ -77,6 +77,7 @@ button.link{border:0;background:none;padding:8px 4px;color:var(--pri);text-decor
 .pin{width:44px;height:44px;display:grid;place-items:center;cursor:grab;touch-action:none}
 .pin b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#111;color:#fff;border:3px solid #ffd83d;font:700 14px/1 "Source Sans 3",sans-serif}
 .pin.via b{background:#fff;color:#111;border-color:#111}
+.pin.cut b{width:20px;height:20px;background:#fff;border:3px solid #14202a}.pin.cut:focus{outline:none}.pin.cut:focus-visible b{outline:3px solid #1557b8;outline-offset:2px}
 .pin.still{cursor:default;pointer-events:none}.pin.still b{width:24px;height:24px;border-width:2px;font-size:13px}
 #toast{position:absolute;z-index:9;left:50%;top:76px;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 24px));background:#241a26;color:#fff;border-radius:8px;padding:6px 6px 6px 14px;display:flex;align-items:center;gap:8px;min-height:44px}
 #toast{pointer-events:none}#toast button{pointer-events:auto;background:none;border:0;color:#ffd83d;text-decoration:underline}
@@ -87,7 +88,7 @@ button.link{border:0;background:none;padding:8px 4px;color:var(--pri);text-decor
 .list b{font-weight:600}.list button>:nth-child(3),.list button>:nth-child(5){justify-self:end}.list .chip{grid-row:1/3}
 .chip{background:#fff;border:1px solid var(--line);border-radius:5px;padding:5px 5px;display:grid;place-items:center}
 .chip .sw{width:44px}
-.fp{color:light-dark(#7a5600,#ffd877);font-weight:600;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.fp{font-size:14px;white-space:nowrap}
 .row{display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer}
 .row input{width:22px;height:22px;accent-color:var(--pri);flex:none;margin:0}
 .row span{flex:1}
@@ -109,11 +110,10 @@ textarea{min-height:84px;resize:vertical}
 .warnbox{background:var(--warn);color:var(--warn-ink);border-radius:8px;padding:11px 13px;margin:12px 0;display:flex;gap:10px}
 .warnbox svg{flex:none;margin-top:2px}
 .err{color:light-dark(#a3123a,#ff9db4);font-weight:600;margin-top:6px}
-.legal{margin:14px 0 18px}
-.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:8px 0;gap:2px}
-.bar i{display:block;min-width:4px}
-.legal ul{list-style:none;padding:0;margin:0}
-.legal li{display:flex;gap:9px;align-items:center;padding:2px 0}.legal li span:nth-child(2){flex:1}
+.five{list-style:none;margin:12px 0 4px;padding:0}.five>li{padding:10px 0;border-top:1px solid var(--line)}.five .q{display:block;font-size:14px;color:var(--mute)}.five strong{display:block;font-size:18px;line-height:1.3}
+.parts{display:flex;gap:3px;margin:12px 0 4px}.parts button{padding:4px 5px;font-size:14px;line-height:1.2;overflow:hidden}.parts button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--on)}
+.who{list-style:none;margin:6px 0 22px;padding:0}.who>li{margin-bottom:12px}.who ul{margin:4px 0 0;padding-left:20px}
+.edit{border-top:1px solid var(--line);padding-top:14px;margin-bottom:22px}.edit select{width:100%;min-height:46px;padding:9px 10px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);font-size:16px}.edit .lab{margin-top:14px}
 .hist{list-style:none;margin:10px 0 0;padding:0}
 .hist>li{border-top:1px solid var(--line);padding:14px 0}
 .hist .top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
@@ -214,27 +214,19 @@ const CREDIT='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap
 
 const ACTIVITIES={road:'Road',gravel:'Gravel',mtb:'MTB',run:'Trail running'};   // the activities a section is rated for; the first three are bikes
 const onFoot=()=>S.ui.bike==='run', inText=()=>onFoot()?'trail running':ACTIVITIES[S.ui.bike];
+const PAPER='#f3f1e8', LINE='#17663a';             // the ground colour, and the one colour for access lines
 const RATINGS={
-  good:{n:'Good',c:'#1557b8',w:5.5},
-  ok:{n:'OK',c:'#00806f',w:5.5,d:[3,1]},
-  poor:{n:'Poor',c:'#c65300',w:5.5,d:[1.1,.8]},
-  walk:{n:'Walk',c:'#b3126e',w:5.5,d:[0,1.6],cap:'round'},
-  unfeasible:{n:'Unfeasible',c:'#111',w:2,x:true},      // can't and shouldn't be done, whatever the conditions
-  na:{n:'Not assessed',c:'#4b4650',w:7,hollow:true}};
-const LINES={...RATINGS,unsure:{n:'Assessed, but unknown for these conditions',c:'#4b4650',w:7,hollow:true,q:true}};
-const THIN=3;                                    // a verdict worked out from other conditions is drawn thinner than one that was seen
-/* The map shows one subject at a time, so each can use the full range of colours. Tags are written on the lines. */
-const THEMES={mine:'My sections',row:'Rights of way',surface:'Surface'};
-const ROW={
-  footpath:{n:'Footpath',c:'#c2410c',tag:'FP'},
-  bridleway:{n:'Bridleway',c:'#0b62c4',tag:'BW'},
-  restricted:{n:'Restricted byway',c:'#7e22a8',tag:'RB'},
-  boat:{n:'BOAT',full:'Byway open to all traffic',c:'#0f766e',tag:'BOAT'}};
-const NOROW={n:'No right of way recorded',c:'#8c858d'}, NODATA={n:'Not in the app’s data',c:'#c9c2ca'};
-const GROUPS={
-  sealed:{n:'Sealed',c:'#374151'},firm:{n:'Firm',c:'#0b62c4',d:[3,1]},loose:{n:'Loose',c:'#b45309',d:[0,1.6],cap:'round'},
-  soft:{n:'Soft',c:'#2f7d32',d:[1.1,.8]},rocky:{n:'Rocky',c:'#b3126e',d:[3,.8,.8,.8]}};
-const SURF={asphalt:['Asphalt','sealed'],compacted:['Compacted','firm'],paving_stones:['Paving','firm'],gravel:['Gravel','loose'],ground:['Dirt','soft'],grass:['Grass','soft'],rock:['Rock','rocky']};
+  good:{n:'Good',c:'#1f78c8'},ok:{n:'OK',c:'#f2c230'},poor:{n:'Poor',c:'#e8762c'},walk:{n:'Walk',c:'#8a55b5'},
+  unfeasible:{n:'Unfeasible',c:'#9c1c2e'},       // can't and shouldn't be done, whatever the conditions
+  na:{n:'Not assessed'}};
+const UNSURE='#5a5560';
+/* Line and band. The dashed line is access and never changes with the weather. The band behind it is the verdict, or the surface. */
+const BANDS={verdict:'Verdict',surface:'Surface'};
+const KINDS={paved:{n:'Paved or cobbled',c:'#34414c'},firm:{n:'Gravel or compacted',c:'#d8a23a'},dirt:{n:'Dirt',c:'#8c5526'},grass:{n:'Grass',c:'#7fb83e'},
+  rock:{n:'Rock',c:'#8794a3'},loose:{n:'Loose rock',c:'#cf5f86'},mud:{n:'Mud',c:'#4f2f63'},un:{n:'Unpaved, no detail',c:'#c3ad93'}};
+const SURF={asphalt:'paved',paving_stones:'paved',compacted:'firm',gravel:'firm',ground:'dirt',grass:'grass',rock:'rock',unpaved:'un'};
+const ROWN={footpath:'footpath',bridleway:'bridleway',restricted:'restricted byway',boat:'byway open to all traffic'};
+const tint=(c,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*a+parseInt(PAPER.slice(i,i+2),16)*(1-a)).toString(16).padStart(2,'0')).join('');   // solid tints, so overlapping bands never mix into a third colour
 const COND=['dry','damp','wet','waterlogged','frozen','snow'];
 const SCALE=['dry','damp','wet','waterlogged'];   // frozen and snow are not on this scale
 const GROUND=['tarmac','concrete','compacted gravel','loose gravel','dirt','sand','grass'];
@@ -262,8 +254,9 @@ const PATHDEF=[['p1','Station Lane','ED','BB','asphalt'],['p2','Booth Lane','BB'
   ['p28','Lead Rake lane','CD','BR','compacted'],['p29','Edge track','S1','S2','gravel']];   // p29 is deliberately cut off, to show "no route"
 // path, type, and the share of the path it covers (0 to 1)
 const ROWDEF=[['p3','bridleway'],['p4','boat'],['p5','bridleway'],['p6','footpath'],['p7','footpath'],['p8','footpath'],['p9','bridleway'],['p10','footpath'],
-  ['p11','bridleway'],['p12','bridleway'],['p13','restricted'],['p14','boat'],['p16','footpath'],['p17','bridleway'],['p18','footpath'],
+  ['p11','bridleway'],['p12','bridleway'],['p13','restricted'],['p14','boat'],['p17','bridleway'],['p18','footpath'],
   ['p19','bridleway',0,.45],['p19','footpath',.45,1],['p20','bridleway',0,.6],['p22','restricted'],['p24','boat'],['p25','bridleway'],['p27','bridleway'],['p28','restricted'],['p29','bridleway']];
+const PERMDEF=['p8','p10'], FOOTDEF=['p16'];     // footpaths a made-up landowner opens to bikes; a path only OpenStreetMap knows, on foot
 const A=(date,cond,road,gravel,mtb,run,ground,features,grade,dir,notes,ref)=>({date,cond,ratings:{road,gravel,mtb,run},ground,groundMain:ground[0]||'',features,featuresMain:features[0]||'',grade,dir,notes,ref});
 // name, points along paths as [path, share], assessments
 const SECDEF=[
@@ -276,7 +269,8 @@ const SECDEF=[
     A('2025-12-14','wet','unfeasible','unfeasible','ok','poor',['mud','dirt'],['large rocks or boulders','water or ford'],4,'Down only','Greasy rock.','DEMO-009')]],
   ['Alder Clough and Moor Gate',[['p12',.06],['p13',.94]],[
     A('2026-11-15','wet','na','ok','good','good',['compacted gravel','mud'],['ruts','water or ford'],2,'','Ford was up but rideable.','DEMO-060'),
-    A('2026-05-23','dry','poor','good','good','good',['compacted gravel','loose gravel'],['ruts'],2,'Good both ways','Fast and dusty.','DEMO-033')]],
+    A('2026-05-23','dry','poor','good','good','good',['compacted gravel','loose gravel'],['ruts'],2,'Good both ways','Fast and dusty.','DEMO-033')],
+    {cuts:[.52,.7],part:1,surf:'loose',add:A('2026-11-15','wet','unfeasible','walk','ok','ok',['loose gravel'],['loose stones','large rocks or boulders'],3,'','Washed out here. Pushed the gravel bike.','DEMO-060')}],
   ['Ridge flags to the tor',[['p6',.35],['p7',.85]],[
     A('2026-08-02','dry','walk','walk','walk','good',['concrete'],['slabs or flags','steps or drops'],1,'','Walked with the bike. Smooth, but it is a footpath and busy.','')]],
   ['Quarry line to the bridge',[['p20',.02],['p20',.98]],[
@@ -349,32 +343,56 @@ function route(pts){let legs=[],len=0;for(let i=1;i<pts.length;i++){const l=leg(
   legs=legs.filter(l=>Math.abs(l.from-l.to)>.5);const c=[];for(const l of legs)for(const p of slice(PATHS[l.path],l.from,l.to))if(!c.length||dist(c.at(-1),p)>.05)c.push(p);
   return{legs,len,c}}
 
-/* Legal status: exact for routed sections, sampled every 10 m for freehand ones */
-function legal(legs,c){const sum={},fp=[];
-  const add=(t,m)=>sum[t]=(sum[t]||0)+m;
-  if(legs){for(const l of legs){const lo=Math.min(l.from,l.to),hi=Math.max(l.from,l.to);let covered=0;
-      for(const r of ROWS)if(r.path===l.path){const a=Math.max(lo,r.from),b=Math.min(hi,r.to);if(b-a>1){add(r.type,b-a);covered+=b-a;if(r.type==='footpath')fp.push([b-a,at(PATHS[l.path],(a+b)/2)])}}
-      if(hi-lo-covered>1)add('none',hi-lo-covered)}}
-  else for(let i=1;i<c.length;i++){const d=dist(c[i-1],c[i]),n=Math.max(1,Math.round(d/10));
-      for(let k=0;k<n;k++){const q=lerp(c[i-1],c[i],(k+.5)/n);let b=null;for(const r of ROWS){const h=onLine(r.c,q).d;if(h<15&&(!b||h<b.h))b={h,t:r.type}}
-        add(b?b.t:snap(q,15)?'none':'nodata',d/n);if(b?.t==='footpath')fp.push([d/n,q])}}
-  const flag=!fp.length?null:legs?fp.sort((a,b)=>b[0]-a[0])[0][1]:fp[fp.length>>1][1];
-  return{sum,flag}}
+/* Access. Every piece of path has one answer for bikes and one for feet, with who says so. All of it is invented. */
+const box=c=>{const x=c.map(p=>p[0]),y=c.map(p=>p[1]);return[Math.min(...x)-.0003,Math.min(...y)-.0002,Math.max(...x)+.0003,Math.max(...y)+.0002]};
+const ACCESS=Object.values(PATHS).flatMap(p=>{const rows=ROWS.filter(x=>x.path===p.id).sort((a,b)=>a.from-b.from),out=[];let m=0;
+  const add=(from,to,type)=>{if(to-from<1)return;const n=p.id.slice(1),ref=`DEMO/${n}`,perm=type==='footpath'&&PERMDEF.includes(p.id),road=!type&&p.surface==='asphalt',foot=!type&&FOOTDEF.includes(p.id),osm='Demo OpenStreetMap entry, March 2026: ',council='Demo council record, October 2024';
+    const a=type?{bike:type!=='footpath'||perm?'yes':'no',foot:'yes',fw:'public right, on the demo council record',bw:perm?'by permission, according to the demo landowner':type==='footpath'?'no source shows access':'public right, on the demo council record',
+        claims:[`${council}: ${ROWN[type]} (${ref})`,osm+(perm?'public footpath and permissive bridleway':'public '+ROWN[type].replace('byway open','byway, open')),...(perm?['Demo landowner’s map, May 2024: concessionary bridleway, so bikes and horses by permission']:[])]}
+      :road?{bike:'yes',foot:'yes',bw:'public road',fw:'public road',claims:['Demo highways list, October 2024: public road',osm+'road']}
+      :foot?{bike:'unknown',foot:'yes',bw:'not known',fw:'yes, according to OpenStreetMap only',claims:[osm+'foot, yes. Nothing about bikes']}
+      :{bike:'unknown',foot:'unknown',bw:'not known',fw:'not known',claims:[osm+'track, with nothing about access']};
+    const c=slice(p,from,to);out.push({path:p.id,road,c,box:box(c),...a})};
+  for(const x of rows){add(m,x.from,null);add(x.from,x.to,x.type);m=x.to}add(m,p.len,null);return out});
+const NODATA={bike:'unknown',foot:'unknown',bw:'not known',fw:'not known',claims:[],none:true};
+/* Any line, cut into runs that share one piece of access. Sampled every 10 m, and kept for next time. */
+const LINED=new WeakMap();
+function lined(c){let l=LINED.get(c);if(l)return l;const cum=[0];for(let i=1;i<c.length;i++)cum.push(cum[i-1]+dist(c[i-1],c[i]));l={c,cum,len:cum.at(-1),runs:[]};
+  const n=Math.max(1,Math.round(l.len/10)),step=l.len/n;let runs=[];
+  for(let k=0;k<n;k++){const q=at(l,(k+.5)*step);let b=null;for(const a of ACCESS){if(q[0]<a.box[0]||q[1]<a.box[1]||q[0]>a.box[2]||q[1]>a.box[3])continue;const h=onLine(a.c,q).d;if(h<15&&(!b||h<b.h))b={h,a}}
+    const a=b?b.a:NODATA,last=runs.at(-1);if(last?.a===a)last.to=(k+1)*step;else runs.push({a,from:k*step,to:(k+1)*step})}
+  for(const x of runs){const p=l.runs.at(-1);if(p&&(x.a===p.a||x.to-x.from<25))p.to=x.to;else l.runs.push({...x})}
+  LINED.set(c,l);return l}
+const can=a=>onFoot()?a.foot:a.bike;
+const clip=(l,from,to,keep)=>l.runs.filter(x=>keep(x.a)).map(x=>({a:x.a,from:Math.max(from,x.from),to:Math.min(to,x.to)})).filter(x=>x.to-x.from>1);
+function accessSum(c){const o={yes:0,no:0,unknown:0};for(const x of lined(c).runs)o[can(x.a)]+=x.to-x.from;return o}
+/* A section can be split where the ground changes. Each stretch has its own surface, lasting facts and assessments; name, line and access stay whole. */
+const partsOf=s=>s.parts||[s], cutsOf=s=>s.parts?s.cuts:[], span=(s,i)=>{const c=[0,...cutsOf(s),1];return[c[i]*s.len,c[i+1]*s.len]}, plen=(s,i)=>{const[a,b]=span(s,i);return b-a};
+const stretch=p=>structuredClone({traits:p.traits,surf:p.surf||'',assessments:p.assessments});
+function splitAt(s,i,f){const p=partsOf(s)[i],two=[stretch(p),stretch(p)],cuts=cutsOf(s).slice();for(const t of two)for(const a of t.assessments)a.carried=true;
+  cuts.splice(i,0,f);s.parts=[...partsOf(s).slice(0,i),...two,...partsOf(s).slice(i+1)];if(s.parts.includes(s))throw Error('split');s.cuts=cuts}
+function joinAt(s,i){                             // joins stretch i to i+1. Both histories are kept; facts come from the longer one
+  const[a,b]=[s.parts[i],s.parts[i+1]],big=plen(s,i)>=plen(s,i+1)?a:b,seen=new Set(),all=[...a.assessments,...b.assessments].filter(x=>{const{carried,...y}=x,k=JSON.stringify(y);return!seen.has(k)&&seen.add(k)});
+  const one={traits:big.traits,surf:big.surf,assessments:all};s.parts.splice(i,2,one);s.cuts.splice(i,1);
+  if(s.parts.length===1){for(const x of one.assessments)delete x.carried;Object.assign(s,one);delete s.parts;delete s.cuts}}
 function upgrade(s){                              // also converts data saved by earlier versions
   if(s.traits)return s;const l=sorted(s),uniq=k=>[...new Set(l.flatMap(a=>a[k]||[]))],ground=uniq('ground').filter(t=>t!=='mud'),features=uniq('features');
   const main=(k,all)=>l.map(a=>a[k]).find(t=>all.includes(t))||all[0]||'';
   s.traits={ground,groundMain:main('groundMain',ground),features,featuresMain:main('featuresMain',features),grade:l.find(a=>a.grade!=null&&a.grade!=='')?.grade??null,dir:l.find(a=>a.dir)?.dir||''};
   s.assessments=s.assessments.map(a=>({date:a.date,cond:a.cond,ratings:a.ratings,day:a.day||(a.ground?.includes('mud')?['mud']:[]),notes:a.notes||'',ref:a.ref||''}));return s}
-function demoSections(){return SECDEF.map(([name,w,assessments],i)=>{const r=route(w.map(([p,f])=>({path:p,m:f*PATHS[p].len}))),g=legal(r.legs,r.c);
-  return upgrade({id:'s'+(i+1),name,c:r.c,len:r.len,kind:'route',legal:g.sum,flag:g.flag,assessments:assessments.map(a=>({...structuredClone(a),day:[...(a.ground.includes('mud')?['mud']:[]),...({waterlogged:['standing water'],frozen:['ice'],snow:['snow cover']}[a.cond]||[])]}))})})}
+function demoSections(){return SECDEF.map(([name,w,assessments,split],i)=>{const r=route(w.map(([p,f])=>({path:p,m:f*PATHS[p].len})));
+  const full=a=>({...structuredClone(a),day:[...(a.ground.includes('mud')?['mud']:[]),...({waterlogged:['standing water'],frozen:['ice'],snow:['snow cover']}[a.cond]||[])]});
+  const s=upgrade({id:'s'+(i+1),name,c:r.c,len:r.len,kind:'route',surf:'',assessments:assessments.map(full)});
+  if(split){split.cuts.forEach((f,k)=>splitAt(s,k,f));const p=s.parts[split.part],n=upgrade({assessments:[full(split.add)]});p.surf=split.surf;p.traits=n.traits;p.assessments=[n.assessments[0],...p.assessments.filter(a=>a.date!==split.add.date)]}
+  return s})}
 
 /* ------------------------------------------------------------------ state */
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const phone=()=>matchMedia('(max-width:599px)').matches;
-const UI0=()=>({bike:'gravel',expect:'',base:'cyclosm',theme:'mine',row:{footpath:true,bridleway:true,restricted:true,boat:true},outline:true});
-let S={sections:demoSections(),ui:UI0()}, view='sections', sel=null, draft=null, form=null, size='peek', tilesOK=null, map=null, ready=false, confirmReset=false;
+const UI0=()=>({v:2,bike:'gravel',expect:'',base:'plain',bands:'verdict'});
+let S={sections:demoSections(),ui:UI0()}, view='sections', sel=null, part=0, tapped=null, pathSel=null, cutUndo=[], draft=null, form=null, size='peek', tilesOK=null, map=null, ready=false, confirmReset=false;
 const newDraft=()=>({mode:'route',pts:[],strokes:[],arm:null,hand:'draw',undo:[]});
-function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s?.sections?.length)S={sections:s.sections,ui:{...UI0(),...s.ui}}}catch{}
+function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s?.sections?.length)S={sections:s.sections,ui:s.ui?.v===2?{...UI0(),...s.ui}:{...UI0(),bike:s.ui?.bike||'gravel',expect:s.ui?.expect||''}}}catch{}
   const demo=demoSections();   // anything saved before trail running was added: take the demo rating, or mark it not assessed
   for(const s of S.sections)for(const a of s.assessments)if(!a.ratings.run){const d=demo.find(x=>x.id===s.id)?.assessments.find(x=>x.date===a.date&&x.cond===a.cond&&x.notes===a.notes);a.ratings=d?{...d.ratings}:{...a.ratings,run:'na'}}
   S.sections.forEach(upgrade)}
@@ -415,24 +433,44 @@ function est(s,act=S.ui.bike,cond=S.ui.expect){
 function sensitive(s){const by={};for(const a of sorted(s)){const v=RANK.indexOf(a.ratings[S.ui.bike]);if(v>=0&&SCALE.includes(a.cond))by[a.cond]??=v}const v=Object.values(by);return v.length>1&&Math.max(...v)-Math.min(...v)>1&&est(s).r!=='unfeasible'}
 
 /* ------------------------------------------------------------------ small drawings */
-function swatch(o,thin){const w=thin?THIN:o.w||4,d=o.d?o.d.map(x=>x*w).join(' '):'';
-  return`<svg class="sw" viewBox="0 0 46 14" aria-hidden="true"><path d="M4 7H42" stroke="${o.c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''} stroke-linecap="${o.cap||'butt'}"/>${o.hollow?'<path d="M5.5 7H40.5" stroke="#fff" stroke-width="4"/>':''}${o.q?'<circle cx="23" cy="7" r="7" fill="#4b4650"/><text x="23" y="11" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">?</text>':''}${o.x?[11,23,35].map(x=>`<path d="M${x-4} 3l8 8m0-8l-8 8" stroke="${o.c}" stroke-width="2.4"/>`).join(''):''}${o.tag?`<rect x="${23-o.tag.length*3.6-3}" width="${o.tag.length*7.2+6}" height="14" rx="3" fill="${o.c}"/><text x="23" y="10.8" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${o.tag}</text>`:''}</svg>`}
-const mark=e=>swatch(LINES[e.r],e.k==='likely');
-const FLAG=(s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1v14" stroke="currentColor" stroke-width="2"/><path d="M4 2h10l-3 3.5L14 9H4z" fill="currentColor"/></svg>`;
+const sw=x=>`<svg class="sw" viewBox="0 0 46 14" aria-hidden="true">${x}</svg>`;
+const band=(c,hollow,x=0,w=46)=>c?`<rect x="${x}" y="1" width="${w}" height="12" fill="${tint(c,hollow?.45:.68)}"/>${hollow?`<rect x="${x}" y="4" width="${w}" height="6" fill="${PAPER}"/>`:''}`:'';
+const DASH={yes:'10 3.6',foot:'3.6 3.2',unknown:'1.2 5'},lineSw=(k,faint)=>sw(`<path d="M2 7H44" stroke="${k==='unknown'?'#5f686c':LINE}" stroke-width="${faint||k==='unknown'?1.8:2.6}" stroke-dasharray="${DASH[k]}" opacity="${faint?.45:1}"/>`);
+const look=e=>e.r==='na'?null:e.r==='unsure'?[UNSURE,true]:[RATINGS[e.r].c,e.k==='likely'];     // band colour, and whether it is hollow
+const mark=e=>sw(look(e)?band(...look(e)):'<path d="M12 7H34" stroke="#8c858d" stroke-width="2"/>');
+const markAll=s=>s.parts?sw(s.parts.map((p,i)=>{const e=look(est(p)),[a,b]=span(s,i);return e?band(...e,a/s.len*46,(b-a)/s.len*46):''}).join('')):mark(est(s));
 const seg=(act,opts,cur,label)=>`<div class="seg" role="group" aria-label="${label}">${opts.map(([v,n])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${v===cur}">${n}</button>`).join('')}</div>`;
-function legalHTML(sum,foot=false){const tot=Object.values(sum).reduce((a,b)=>a+b,0)||1,k=[...Object.keys(ROW),'none','nodata'].filter(t=>sum[t]);
-  const info=t=>ROW[t]||(t==='none'?NOROW:NODATA);
-  return`<div class="legal"><h3>Legal status</h3><div class="bar" aria-hidden="true">${k.map(t=>`<i style="width:${sum[t]/tot*100}%;background:${info(t).c}"></i>`).join('')}</div>
-  <ul>${k.map(t=>`<li>${swatch(info(t))}<span>${info(t).full||info(t).n}</span><span>${flen(sum[t])}</span></li>`).join('')}</ul>
-  ${sum.footpath&&foot?`<p class="mute" style="margin-top:8px">You can run on all of the footpath. Cycling on it isn’t a right.</p>`:sum.footpath?`<div class="warnbox" role="note">${FLAG(20)}<p><b>${flen(sum.footpath)} of this is public footpath.</b> There is no right to cycle on it, so plan to walk that part or go another way. Running on it is fine.</p></div>`:''}${sum.nodata?`<p class="mute" style="margin-top:8px">The app has no path data for ${flen(sum.nodata)} of this, so it can’t tell you the legal status there.</p>`:''}</div>`}
+const accessSay=c=>{const o=accessSum(c),k=Object.keys(o).filter(x=>o[x]>0),n={yes:'Yes',no:'No. Feet only.',unknown:'Not known'};
+  return k.length===1?n[k[0]]:k.map(x=>`${{yes:'Yes',no:'Feet only',unknown:'Not known'}[x]} for ${flen(o[x])}`).join('. ')+'.'};
+const why=c=>{const l=lined(c).runs,u=k=>[...new Set(l.map(x=>x.a[k]))].join('; ');return`Bikes: ${u('bw')}. On foot: ${u('fw')}.`};
+function whoHTML(c){const by=new Map();for(const x of lined(c).runs)by.set(x.a,(by.get(x.a)||0)+x.to-x.from);
+  return`<h3>Who says so</h3><ul class="who">${[...by].map(([a,m])=>a.none?`<li><b>No path data for ${flen(m)}.</b> The app can’t tell you who may use it.</li>`:`<li><b>${esc(PATHS[a.path].name)}, ${flen(m)}</b><br>Bikes: ${a.bw}. On foot: ${a.fw}.<ul>${a.claims.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></li>`).join('')}</ul>`}
+const accessHTML=c=>`<ol class="five"><li><span class="q">${onFoot()?'Can I run there?':'Can I ride there?'}</span><strong>${accessSay(c)}</strong><span class="small mute">${why(c)}</span></li></ol>${accessSum(c).no?`<div class="warnbox" role="note"><p><b>Part of this is for feet only.</b> Plan to walk ${flen(accessSum(c).no)}, or go another way.</p></div>`:''}`;
+/* Terrain between two distances along a line, longest first */
+function terrain(c,from,to){const l=lined(c),o={};for(const x of clip(l,from,to,a=>!a.none)){const k=SURF[PATHS[x.a.path].surface];o[k]=(o[k]||0)+x.to-x.from}return Object.entries(o).filter(x=>x[1]>20).sort((a,b)=>b[1]-a[1])}
+/* The five answers, in the order they are needed. Access comes first, and a no stops after terrain. */
+function answers(c,from,to,p){
+  const e=p&&est(p),t=p?.traits,osm=terrain(c,from,to),names=l=>l.length===1?KINDS[l[0][0]].n:cap(l.map(([k,m])=>`${KINDS[k].n.toLowerCase()} for ${flen(m)}`).join(', ')),sum=accessSum(c),closed=!sum.yes&&!sum.unknown;
+  const facts=t?[t.ground.length&&'Ground: '+tags(t.ground,t.groundMain),t.features.length&&'Features: '+tags(t.features,t.featuresMain),t.grade!==null&&`Technical grade ${t.grade}: ${GRADES[t.grade].toLowerCase()}`,t.dir&&'Direction: '+esc(t.dir)].filter(Boolean):[];
+  const rows=[[onFoot()?'Can I run there?':'Can I ride there?',accessSay(c),why(c)],
+    ['What is the terrain?',p?.surf?KINDS[p.surf].n:osm.length?names(osm):'Not recorded',(p?.surf?'Your correction.'+(osm.length?` OpenStreetMap says ${names(osm).toLowerCase()}.`:''):osm.length?'From OpenStreetMap.':'')+(facts.length?'<br>'+facts.join('<br>'):'')]];
+  if(!closed){const none='No verdict yet',has=e&&e.k!=='none',what={road:'a road bike',gravel:'a gravel bike',mtb:'a mountain bike',run:'running'}[S.ui.bike];
+    let range=none,note='';
+    if(has&&e.r==='unfeasible')range='Unfeasible in any conditions';
+    else if(has){const l=SCALE.map(k=>[k,est(p,S.ui.bike,k)]).filter(x=>x[1].k==='seen').sort((a,b)=>RANK.indexOf(a[1].r)-RANK.indexOf(b[1].r)),a=l[0],b=l.at(-1);
+      if(!a)range='Only seen in frost or snow';else if(a[1].r===b[1].r)range=`${RATINGS[a[1].r].n} ${l.map(x=>'when '+x[0]).join(' and ')}`;else{range=`${RATINGS[a[1].r].n} when ${a[0]}, ${low(b[1].r)} when ${b[0]}`;if(sensitive(p))note='Depends on the weather.'}}
+    rows.push([`Is it too much for ${what}?`,!has?none:e.r==='unfeasible'?'Yes, unfeasible':e.r==='walk'?'Partly. Expect to walk.':e.r==='unsure'?'It may be, in these conditions':'No',''],
+      ['What does it range between?',range,note],
+      [S.ui.expect?'What about today?':'What was it like last time?',has?e.say:none,has?cap(e.why)+'.'+(e.a?.carried?' Carried over from before the split.':''):''])}
+  return`<ol class="five">${rows.map(x=>`<li><span class="q">${x[0]}</span><strong>${x[1]}</strong>${x[2]?`<span class="small mute">${x[2]}</span>`:''}</li>`).join('')}</ol>${closed?'<p class="mute small">The other answers are left out, because access comes first.</p>':''}`}
 
 /* ------------------------------------------------------------------ panel */
 function render(focus){
-  const busy=['detail','draw','form'].includes(view);
+  const busy=['detail','path','draw','form'].includes(view);
   $('app').classList.toggle('busy',busy);$('app').classList.toggle('drawing',view==='draw');
   $('bikes').innerHTML=Object.entries(ACTIVITIES).map(([v,n])=>`<button data-act="bike" data-v="${v}" aria-pressed="${v===S.ui.bike}">${n}</button>`).join('');
-  $('tabs').innerHTML=[['sections','Sections'],['layers','Layers'],['conditions','Conditions']].map(([v,n])=>`<button data-act="tab" data-v="${v}" aria-pressed="${v===view}">${n}</button>`).join('');
-  const v=({sections:vSections,layers:vLayers,conditions:vConditions,detail:vDetail,draw:vDraw,form:vForm}[view]||vSections)();
+  $('tabs').innerHTML=[['sections','Sections'],['layers','Map'],['conditions','Conditions']].map(([v,n])=>`<button data-act="tab" data-v="${v}" aria-pressed="${v===view}">${n}</button>`).join('');
+  const v=({sections:vSections,layers:vLayers,conditions:vConditions,detail:vDetail,path:vPath,draw:vDraw,form:vForm}[view]||vSections)();
   const top=$('body').scrollTop;
   $('body').innerHTML=v.html;$('body').scrollTop=focus?0:top;
   $('foot').hidden=!v.foot;$('foot').innerHTML=v.foot||'';
@@ -442,45 +480,48 @@ function render(focus){
   if(focus){const h=$('body').querySelector('h2');if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})}}
   paint()}
 const expecting=()=>S.ui.expect?`expecting ${S.ui.expect}`:'latest record';
-const themeSeg=()=>seg('theme',Object.entries(THEMES),S.ui.theme,'Show on the map');
-function keyHTML(){const u=S.ui,li=(sw,t)=>`<li>${sw}<span>${t}</span></li>`,plain=n=>li(swatch({c:'#6f6870',w:1.6}),n);
-  $('key').querySelector('summary').textContent='Map key: '+THEMES[u.theme];
-  $('keybody').innerHTML=`<div class="pick">${themeSeg()}</div>`+(u.theme==='mine'?`<div class="sub">${ACTIVITIES[u.bike]}, ${expecting()}</div><ul>${Object.entries(LINES).filter(([k])=>k!=='unsure'||u.expect).map(([,o])=>li(swatch(o),o.n)).join('')}
-    ${u.expect?li(swatch(RATINGS.good,true),'Thin: worked out from other conditions'):''}${onFoot()?'':li(`<span class="sw" style="display:grid;place-items:center;color:#7a5600">${FLAG(14)}</span>`,'Includes footpath, no right to cycle')}${plain('Path with no section')}</ul>`
-  :u.theme==='row'?`<ul>${Object.entries(ROW).filter(([k])=>u.row[k]).map(([,o])=>li(swatch(o),o.full||o.n)).join('')}${plain('No right of way recorded')}${outlineKey()}</ul>`
-  :`<ul>${Object.entries(GROUPS).map(([k,o])=>li(swatch({...o,w:5}),`${o.n}: ${Object.values(SURF).filter(x=>x[1]===k).map(x=>x[0].toLowerCase()).join(', ')}`)).join('')}${outlineKey()}</ul>`)}
-const outlineKey=()=>S.ui.outline?`<li><svg class="sw" viewBox="0 0 46 14" aria-hidden="true"><path d="M4 2H42M4 12H42" stroke="#241a26" stroke-width="1.6"/></svg><span>Outline: one of my sections</span></li>`:'';
+const bandSeg=()=>seg('bands',Object.entries(BANDS),S.ui.bands,'Bands show');
+function keyHTML(){const u=S.ui,li=(x,t)=>`<li>${x}<span>${t}</span></li>`;
+  $('key').querySelector('summary').textContent='Map key: '+BANDS[u.bands].toLowerCase();
+  $('keybody').innerHTML=`<div class="pick">${bandSeg()}</div><div class="sub">Line: who may use it</div><ul>${li(lineSw('yes'),'Bikes and feet')}${li(lineSw('foot',!onFoot()),onFoot()?'Feet only':'Feet only, so closed to bikes')}${li(lineSw('unknown'),'Not known')}</ul>
+  <div class="sub">Band: ${u.bands==='verdict'?`${inText()}, ${expecting()}`:'surface'}</div><ul>${u.bands==='verdict'?['good','ok','poor','walk','unfeasible'].map(k=>li(sw(band(RATINGS[k].c)),RATINGS[k].n)).join('')+(u.expect?li(sw(band(RATINGS.good.c,true)),'Hollow: worked out, not seen')+li(sw(band(UNSURE,true)),'Assessed, but not known for these conditions'):''):Object.values(KINDS).map(k=>li(sw(band(k.c)),k.n)).join('')}</ul>`}
 function vSections(){const n=S.sections.length;
-  const li=S.sections.map(s=>({s,e:est(s),last:sorted(s)[0].date})).sort((a,b)=>b.last.localeCompare(a.last)).map(({s,e})=>
-    `<li><button data-act="open" data-v="${s.id}"><span class="chip">${mark(e)}</span><b>${esc(s.name)}</b><span class="small">${flen(s.len)}</span>
-     <span class="small mute">${e.k==='none'?`Not assessed for ${inText()}`:`<b style="color:var(--ink)">${e.say}</b>, ${e.why}`}</span>${s.legal.footpath&&!onFoot()?`<span class="fp">${FLAG(13)}Footpath</span>`:'<span></span>'}</button></li>`).join('');
+  const li=S.sections.map(s=>({s,e:partsOf(s).map(p=>est(p)),last:partsOf(s).map(p=>sorted(p)[0].date).sort().at(-1),no:accessSum(s.c)})).sort((a,b)=>b.last.localeCompare(a.last)).map(({s,e,no})=>{
+    const all=e.every(x=>x.k==='none'),closed=!no.yes&&!no.unknown;
+    const say=closed?'<b style="color:var(--ink)">Feet only</b>, so closed to bikes':all?`Not assessed for ${inText()}`:s.parts?e.map((x,i)=>`<b style="color:var(--ink)">${x.say}</b> for ${flen(plen(s,i))}`).join(', '):`<b style="color:var(--ink)">${e[0].say}</b>, ${e[0].why}`;
+    return`<li><button data-act="open" data-v="${s.id}"><span class="chip">${closed?lineSw('foot',true):markAll(s)}</span><b>${esc(s.name)}</b><span class="small">${flen(s.len)}</span>
+     <span class="small mute">${say}</span>${no.no&&!closed?`<span class="fp mute">${flen(no.no)} feet only</span>`:'<span></span>'}</button></li>`}).join('');
   return{title:'My sections',sub:`${ACTIVITIES[S.ui.bike]}, ${expecting()}`,html:`<h2 class="dup">My sections</h2><p class="mute">${n} sections for ${inText()}, ${expecting()}. <button class="link inline" data-act="tab" data-v="conditions">Change conditions</button></p><ul class="list">${li}</ul>
   <div id="demo">${confirmReset?`<p><b>Reset to the original demo data?</b> Sections and assessments you added will go.</p><div class="acts"><button data-act="keep">Keep mine</button><button class="pri" data-act="doreset">Reset</button></div>`:`<button data-act="reset">Reset demo data</button>`}</div>`}}
-const row=(act,v,on,label,sw='')=>`<label class="row"><input type="checkbox" id="${act}-${v}" data-chg="${act}" data-v="${v}" ${on?'checked':''}><span>${label}</span>${sw}</label>`;
-function vLayers(){const u=S.ui;return{title:'Layers',sub:THEMES[u.theme],html:`<h2 class="dup">Layers</h2><div class="sect" style="margin-top:14px"><h3 style="margin-bottom:8px">Show on the map</h3>${themeSeg()}
-  <p class="small mute" style="margin-top:6px">${{mine:'Your verdicts for the chosen activity and conditions.',row:'Legal rights of way, with the type written on each line.',surface:'Surface tags, with the surface written on each line.'}[u.theme]}</p></div>
-  ${u.theme==='row'?`<div class="sect"><h3>Types</h3>${Object.entries(ROW).map(([k,o])=>row('row',k,u.row[k],o.full?`${o.full} (BOAT)`:o.n,swatch(o))).join('')}</div>`:''}
-  ${u.theme!=='mine'?`<div class="sect">${row('ov','outline',u.outline,'Outline my sections')}</div>`:''}
-  <div class="sect"><h3 style="margin-bottom:8px">Basemap</h3>${seg('base',[['cyclosm','CyclOSM'],['plain','Plain']],u.base,'Basemap')}
-  <p class="small mute" style="margin-top:6px">${u.base==='cyclosm'&&tilesOK===false?'CyclOSM can’t load here, so the plain map is showing.':u.base==='cyclosm'?'Faded so your lines stand out. It shows more paths than the app knows about.':'A rough schematic for orientation.'}</p></div>`}}
-function vConditions(){const u=S.ui,n={seen:0,likely:0,unsure:0,none:0};S.sections.forEach(s=>n[est(s).k]++);
+function vLayers(){const u=S.ui;return{title:'Map',sub:'Bands show '+BANDS[u.bands].toLowerCase(),html:`<h2 class="dup">Map</h2><div class="sect" style="margin-top:14px"><h3 style="margin-bottom:8px">Bands show</h3>${bandSeg()}
+  <p class="small mute" style="margin-top:6px">${u.bands==='verdict'?'Your verdict for the chosen activity and conditions.':'The surface from OpenStreetMap, with your corrections. Only paths open to the chosen activity.'} The dashed line always shows who may use the path.</p></div>
+  <div class="sect"><h3 style="margin-bottom:8px">Basemap</h3>${seg('base',[['plain','Plain'],['cyclosm','CyclOSM']],u.base,'Basemap')}
+  <p class="small mute" style="margin-top:6px">${u.base==='cyclosm'&&tilesOK===false?'CyclOSM can’t load here, so the plain map is showing.':u.base==='cyclosm'?'For looking around. Its dashes show surface, not rights of way, and it shows more paths than the app knows about.':'A rough schematic for orientation.'}</p></div>`}}
+function vConditions(){const u=S.ui,n={seen:0,likely:0,unsure:0,none:0};S.sections.forEach(s=>partsOf(s).forEach(p=>n[est(p).k]++));
   return{title:'Conditions',sub:u.expect?'Expecting '+u.expect:'Latest record',html:`<h2 class="dup">Conditions</h2>
   <fieldset style="margin-top:14px"><legend>What conditions do you expect?</legend><div class="opts">${[['','Not sure'],...COND.map(c=>[c,cap(c)])].map(([c,t])=>`<label><input type="radio" name="expect" id="ex-${c||'any'}" data-chg="expect" data-v="${c}" ${u.expect===c?'checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>
-  ${u.expect?`<ul class="tally"><li><b>${n.seen}</b> seen in these conditions, or unfeasible in any</li><li><b>${n.likely}</b> worked out from other conditions</li><li><b>${n.unsure}</b> assessed, but unknown ${during(u.expect)}</li><li><b>${n.none}</b> not assessed for ${inText()}</li></ul><p class="mute">Nothing is hidden. Open a section to see what each answer is based on.</p>`:'<p class="mute">The map shows the newest record for each section, whatever the conditions were. Choose what you expect, and it will use every record to give the best answer.</p>'}`}}
+  ${u.expect?`<ul class="tally"><li><b>${n.seen}</b> seen in these conditions, or unfeasible in any</li><li><b>${n.likely}</b> worked out from other conditions</li><li><b>${n.unsure}</b> assessed, but unknown ${during(u.expect)}</li><li><b>${n.none}</b> not assessed for ${inText()}</li></ul><p class="mute">Each stretch of a split section counts once. Open a section to see what each answer is based on.</p>`:'<p class="mute">The map shows the newest record for each section, whatever the conditions were. Choose what you expect, and it will use every record to give the best answer.</p>'}`}}
 const tags=(l,m)=>l.map(t=>t===m&&l.length>1?`<b>${esc(t)}</b> (main)`:esc(t)).join(', ');
 function vDetail(){const s=S.sections.find(x=>x.id===sel);if(!s){view='sections';return vSections()}
-  const e=est(s),h=sorted(s),t=s.traits,flat=e.k==='none'||e.r==='unfeasible';
-  const facts=[t.ground.length&&`Ground: ${tags(t.ground,t.groundMain)}`,t.features.length&&`Features: ${tags(t.features,t.featuresMain)}`,t.grade!==null&&`Technical grade ${t.grade}: ${GRADES[t.grade].toLowerCase()}`,t.dir&&`Direction: ${esc(t.dir)}`].filter(Boolean);
+  const ps=partsOf(s);part=Math.min(part,ps.length-1);const p=ps[part],[a,b]=span(s,part),e=est(p),h=sorted(p),split=ps.length>1,sum=accessSum(s.c),closed=!sum.yes&&!sum.unknown,flat=closed||e.k==='none'||e.r==='unfeasible';
   return{title:s.name,sub:flen(s.len),html:`<button class="link" data-act="back">Back to sections</button><h2 class="dup">${esc(s.name)}</h2>
-  <p style="margin-top:4px"><b>${e.k==='none'?`Not assessed for ${inText()}`:`${e.say} for ${inText()}`}</b>${e.why?`, ${e.why}`:''}</p>
-  <p class="mute">${flen(s.len)}${s.kind==='free'?', drawn freehand':''}${sensitive(s)?' <span class="used" style="color:var(--ink)">Depends on the weather</span>':''}</p>
-  ${flat?'':`<h3 style="margin-top:16px">${ACTIVITIES[S.ui.bike]} in each condition</h3><ul class="strip">${COND.map(c=>{const x=est(s,S.ui.bike,c);return`<li><button data-act="expect" data-v="${c}" aria-pressed="${S.ui.expect===c}"><span>${cap(c)}</span><span class="chip">${mark(x)}</span><span><b>${x.say}</b><span class="small mute">${x.why}</span></span></button></li>`}).join('')}</ul>`}
-  ${legalHTML(s.legal,onFoot())}${facts.length?`<h3>What’s always there</h3><div class="facts">${facts.map(f=>`<p>${f}</p>`).join('')}</div>`:''}
+  <p class="mute" style="margin-top:4px">${flen(s.len)}${s.kind==='free'?', drawn freehand':''}</p>
+  ${split?`<div class="parts" role="group" aria-label="Stretches">${ps.map((_,i)=>`<button data-act="part" data-v="${i}" aria-pressed="${i===part}" style="flex:${Math.max(.16,plen(s,i)/s.len)} 1 0">${flen(plen(s,i))}</button>`).join('')}</div><p class="small mute">Stretch ${part+1} of ${ps.length}. Access covers the whole section.</p>`:''}
+  ${answers(s.c,a,b,p)}
+  ${flat?'':`<h3 style="margin-top:16px">${ACTIVITIES[S.ui.bike]} in each condition</h3><p class="small mute">Tap the conditions you expect today.</p><ul class="strip" style="margin-bottom:20px">${COND.map(c=>{const x=est(p,S.ui.bike,c);return`<li><button data-act="expect" data-v="${c}" aria-pressed="${S.ui.expect===c}"><span>${cap(c)}</span><span class="chip">${mark(x)}</span><span><b>${x.say}</b><span class="small mute">${x.why}</span></span></button></li>`}).join('')}</ul>`}
+  ${whoHTML(s.c)}
+  <div class="edit"><h3>Where the ground changes</h3><p class="small mute" id="cuthint" style="margin-top:4px">${split?'Drag a white circle on the map to where it changes.':'Tap the section on the map where it changes, then split it.'}</p>
+  <div class="acts"><button data-act="split" ${b-a<40?'disabled':''}>Split this ${split?'stretch':'section'}</button>${[part-1,part+1].filter(i=>split&&ps[i]).map(i=>`<button data-act="join" data-v="${i}">Join to the ${flen(plen(s,i))} stretch</button>`).join('')}<button data-act="uncut" ${cutUndo.some(u=>u.id===s.id)?'':'disabled'}>Undo</button></div>
+  <label class="lab" for="surf">Surface of this ${split?'stretch':'section'}</label><select id="surf" data-chg="surf"><option value="">As OpenStreetMap has it</option>${Object.entries(KINDS).filter(([k])=>k!=='un').map(([k,o])=>`<option value="${k}" ${p.surf===k?'selected':''}>${o.n}</option>`).join('')}</select></div>
   <h3>History</h3><ol class="hist">${h.map(a=>`<li><div class="top"><span>${fdate(a.date)}</span><span>${cap(a.cond)}</span></div>
-   <div class="trio">${Object.entries(ACTIVITIES).map(([b,n])=>`<div><span class="chip">${swatch(RATINGS[a.ratings[b]])}</span><span>${n}</span><b>${RATINGS[a.ratings[b]].n}</b></div>`).join('')}</div>
-   ${e.a===a?`<span class="used">Shown on the map for ${inText()}</span>`:''}
+   <div class="trio">${Object.entries(ACTIVITIES).map(([b,n])=>`<div><span class="chip">${mark({r:a.ratings[b]})}</span><span>${n}</span><b>${RATINGS[a.ratings[b]].n}</b></div>`).join('')}</div>
+   ${e.a===a&&!closed?`<span class="used">Shown on the map for ${inText()}</span>`:''}${a.carried?'<p class="small mute">Carried over from before the split</p>':''}
    ${a.day.length?`<p>That day: ${a.day.map(esc).join(', ')}</p>`:''}${a.notes?`<p>${esc(a.notes)}</p>`:''}${a.ref?`<p class="small mute">Activity ${esc(a.ref)}</p>`:''}</li>`).join('')}</ol>`,
-  foot:`<button class="pri" data-act="addass">Add assessment</button>`}}
+  foot:`<button class="pri" data-act="addass">${split?'Rate this stretch':'Add assessment'}</button>`}}
+/* A path nobody has rated yet still answers the first two questions */
+function vPath(){const p=PATHS[pathSel];if(!p){view='sections';return vSections()}
+  return{title:p.name,sub:flen(p.len),html:`<button class="link" data-act="back">Back to sections</button><h2 class="dup">${esc(p.name)}</h2><p class="mute" style="margin-top:4px">${flen(p.len)}. Not one of your sections.</p>${answers(p.c,0,p.len,null)}${whoHTML(p.c)}`,
+  foot:'<button class="pri" data-act="ratepath">Rate this path</button>'}}
 
 /* ---- drawing */
 function result(){if(!draft)return null;if(draft.mode==='free'){const c=draft.strokes.flat();return c.length>1?{c,len:lineLen(c),legs:null}:null}
@@ -488,9 +529,9 @@ function result(){if(!draft)return null;if(draft.mode==='free'){const c=draft.st
 function vDraw(){const d=draft,r=result(),n=d.pts.length,free=d.mode==='free';
   const say=free?(d.hand==='move'?'Move the map, then switch back to Draw.':r?'Draw again to carry on from the end.':'Drag on the map to draw the section.')
     :d.arm==='via'?'Tap the path the route should go through.':d.arm==='start'?'Tap the new start point.':d.arm==='end'?'Tap the new end point.'
-    :n===0?'Tap the start point on a dark line.':n===1?'Now tap the end point.':!r?'Those points aren’t joined by any path here. Move one, or draw freehand.':'Drag a point to adjust the route.';
-  const fp=r?legal(r.legs,r.c).sum.footpath:0;
-  return{title:'New section',html:`<h2 style="font-size:20px">${say}</h2>${r?`<p style="margin-top:8px"><span class="big">${flen(r.len)}</span>${fp?` <span class="fp" style="margin-left:8px">${FLAG(13)}${flen(fp)} on footpath</span>`:''}</p>`:''}
+    :n===0?'Tap the start point on a path.':n===1?'Now tap the end point.':!r?'Those points aren’t joined by any path here. Move one, or draw freehand.':'Drag a point to adjust the route.';
+  const fp=r&&!onFoot()?accessSum(r.c).no:0;
+  return{title:'New section',html:`<h2 style="font-size:20px">${say}</h2>${r?`<p style="margin-top:8px"><span class="big">${flen(r.len)}</span>${fp?` <span class="fp" style="margin-left:8px">${flen(fp)} feet only</span>`:''}</p>`:''}
   <div style="margin-top:12px">${seg('mode',[['route','Follow paths'],['free','Freehand']],d.mode,'Drawing mode')}</div>
   <div class="acts">${free?`<button data-act="hand" data-v="${d.hand==='draw'?'move':'draw'}">${d.hand==='draw'?'Move map':'Draw'}</button>`
     :n>1?`<button data-act="arm" data-v="start" aria-pressed="${d.arm==='start'}">Move start</button><button data-act="arm" data-v="end" aria-pressed="${d.arm==='end'}">Move end</button><button data-act="arm" data-v="via" aria-pressed="${d.arm==='via'}">Add via point</button>`:''}</div>
@@ -502,11 +543,11 @@ const newForm=mode=>({mode,name:'',date:today(),cond:'',ratings:Object.fromEntri
 const radios=(name,opts,cur)=>`<div class="opts">${opts.map(([v,n,t])=>`<label${t?` title="${t}"`:''}><input type="radio" name="${name}" id="${name}-${String(v).replace(/\W/g,'')}" value="${v}" data-chg="f" data-k="${name}" ${String(cur)===String(v)?'checked':''}><span>${n}</span></label>`).join('')}</div>`;
 const multi=(k,all,label)=>`<fieldset><legend>${label}</legend><div class="opts">${all.map((t,i)=>`<label><input type="checkbox" id="${k}-${i}" data-chg="tag" data-k="${k}" value="${t}" ${form[k].includes(t)?'checked':''}><span>${cap(t)}</span></label>`).join('')}</div>
   ${k!=='day'&&form[k].length>1?`<div class="main"><span class="lab">Which is the main one?</span>${radios(k+'Main',form[k].map(t=>[t,cap(t)]),form[k+'Main'])}</div>`:''}</fieldset>`;
-function vForm(){const f=form,s=f.mode==='add'?S.sections.find(x=>x.id===sel):null,r=s?null:result(),sum=s?s.legal:legal(r.legs,r.c).sum;
+function vForm(){const f=form,s=f.mode==='add'?S.sections.find(x=>x.id===sel):null,r=s?null:result(),c=s?s.c:r.c,split=s?.parts;
   const e=k=>f.err[k]?`<p class="err" id="err-${k}">${f.err[k]}</p>`:'';
   const text=(k,l,ph)=>`<fieldset><label class="lab" for="f-${k}">${l}</label><input type="text" id="f-${k}" data-in="${k}" value="${esc(f[k])}" placeholder="${ph}" maxlength="120" autocomplete="off"></fieldset>`;
-  return{title:s?'Add assessment':'Rate this section',sub:flen(s?s.len:r.len),html:`<button class="link" data-act="formback">${s?'Back to section':'Back to the route'}</button>
-  <h2 ${s?'':'class="dup"'}>${s?esc(s.name):'Rate this section'}</h2><p class="mute">${s?'New dated assessment. The line stays as it is.':flen(r.len)+' selected.'}</p>${legalHTML(sum)}
+  return{title:s?'Add assessment':'Rate this section',sub:flen(split?plen(s,part):s?s.len:r.len),html:`<button class="link" data-act="formback">${s?'Back to section':'Back to the route'}</button>
+  <h2 ${s?'':'class="dup"'}>${s?esc(s.name):'Rate this section'}</h2><p class="mute">${s?split?`For stretch ${part+1} of ${split.length}, ${flen(plen(s,part))}.`:'New dated assessment. The line stays as it is.':flen(r.len)+' selected.'}</p>${accessHTML(c)}
   ${s?'':`<fieldset><label class="lab" for="f-name">Name</label><input type="text" id="f-name" data-in="name" value="${esc(f.name)}" maxlength="80" autocomplete="off">${e('name')}</fieldset>`}
   <fieldset><label class="lab" for="f-date">Date observed</label><input type="date" id="f-date" data-in="date" value="${esc(f.date)}" max="${today()}">${e('date')}</fieldset>
   <fieldset><legend>Conditions</legend>${radios('cond',COND.map(c=>[c,cap(c)]),f.cond)}${e('cond')}</fieldset>
@@ -528,8 +569,8 @@ function saveForm(){const f=form,e=f.err={};
   if(first){render();$('err-'+first)?.scrollIntoView({block:'center'});toast('Some answers are missing.');return}
   const a={date:f.date,cond:f.cond,ratings:{...f.ratings},day:[...f.day],notes:f.notes.trim(),ref:f.ref.trim()};
   const traits={ground:[...f.ground],groundMain:f.groundMain,features:[...f.features],featuresMain:f.featuresMain,grade:f.grade===''?null:+f.grade,dir:f.dir.trim()};
-  if(f.mode==='new'){const r=result(),g=legal(r.legs,r.c);sel='u'+Date.now();S.sections.push({id:sel,name:f.name.trim(),c:r.c,len:r.len,kind:draft.mode==='free'?'free':'route',legal:g.sum,flag:g.flag,traits,assessments:[a]});endDraft()}
-  else{const s=S.sections.find(x=>x.id===sel);s.assessments.push(a);s.traits=traits}
+  if(f.mode==='new'){const r=result();part=0;tapped=null;sel='u'+Date.now();S.sections.push({id:sel,name:f.name.trim(),c:r.c,len:r.len,kind:draft.mode==='free'?'free':'route',surf:'',traits,assessments:[a]});endDraft()}
+  else{const p=partsOf(S.sections.find(x=>x.id===sel))[part];p.assessments.push(a);p.traits=traits;cutUndo=cutUndo.filter(u=>u.id!==sel)}
   form=null;save();view='detail';size='half';render(true);focusSection();toast(f.mode==='new'?'Section saved.':'Assessment added.')}
 
 /* ------------------------------------------------------------------ actions */
@@ -542,9 +583,14 @@ function resize(to){const h={peek:60,half:innerHeight*.46,full:innerHeight*.46},
 const ACT={
   bike(v){S.ui.bike=v;save();render()},
   tab(v){if(phone())resize(view===v&&size!=='peek'?'peek':size==='peek'?'half':size);view=v;confirmReset=false;render(true)},
-  open(v){sel=v;view='detail';size='half';render(true);focusSection()},
-  back(){view='sections';sel=null;size=phone()?'half':size;render(true)},
-  new(){if(!map){toast('The map has to load before you can select a section.');return}sel=null;draft=newDraft();view='draw';render(true);setHand();
+  part(v){part=+v;tapped=null;render()},
+  open(v){sel=v;part=0;tapped=null;pathSel=null;view='detail';size='half';render(true);focusSection()},
+  split(){const s=S.sections.find(x=>x.id===sel),[a,b]=span(s,part).map(m=>m/s.len),g=20/s.len,f=tapped>a+g&&tapped<b-g?tapped:(a+b)/2;keepCut(s);splitAt(s,part,f);tapped=null;save();render();toast('Split. Drag the white circle to adjust it.')},
+  join(v){const s=S.sections.find(x=>x.id===sel),i=Math.min(+v,part);keepCut(s);joinAt(s,i);part=i;tapped=null;save();render();toast('Joined. Both histories are kept.')},
+  uncut(){const i=cutUndo.findLastIndex(u=>u.id===sel);if(i<0)return;const[u]=cutUndo.splice(i,1),k=S.sections.findIndex(x=>x.id===sel);S.sections[k]=JSON.parse(u.json);part=u.part;tapped=null;save();render()},
+  ratepath(){const p=PATHS[pathSel];pathSel=null;ACT.new();if(!draft)return;draft.pts=[{path:p.id,m:0},{path:p.id,m:p.len}];render()},
+  back(){view='sections';sel=null;pathSel=null;size=phone()?'half':size;render(true)},
+  new(){if(!map){toast('The map has to load before you can select a section.');return}sel=null;pathSel=null;draft=newDraft();view='draw';render(true);setHand();
     if(map.getZoom()<13)toast('Zoom in for finer control over where you tap.')},
   mode(v){draft.mode=v;draft.arm=null;render();setHand()},
   hand(v){draft.hand=v;render();setHand()},
@@ -554,24 +600,25 @@ const ACT={
   cancel(){const old=draft,oldForm=form,some=old.pts.length||old.strokes.length;view='sections';size='peek';form=null;endDraft();render(true);
     if(some)toast('Selection discarded.','Undo',()=>{draft=old;form=oldForm;view='draw';render(true);setHand()})},
   torate(){form=form?.mode==='new'?form:newForm('new');view='form';render(true);setHand()},
-  addass(){form=form?.mode==='add'&&form.sid===sel?form:{...newForm('add'),sid:sel,...structuredClone(S.sections.find(x=>x.id===sel).traits)};form.grade??='';view='form';render(true)},
+  addass(){form=form?.mode==='add'&&form.sid===sel&&form.part===part?form:{...newForm('add'),sid:sel,part,...structuredClone(partsOf(S.sections.find(x=>x.id===sel))[part].traits)};form.grade??='';view='form';render(true)},
   formback(){if(form.mode==='new')view='draw';else{view='detail';size='half'}render(true);setHand()},
   saveform:saveForm,
   base(v){S.ui.base=v;save();if(v==='cyclosm'&&!tilesOK)probe();applyBase();render()},
   retry(){probe()},
   hidebanner(){$('banner').hidden=true;$('app').classList.remove('hasbanner')},
   expect(v){S.ui.expect=S.ui.expect===v?'':v;save();render()},
-  theme(v){S.ui.theme=v;save();render()},
+  bands(v){S.ui.bands=v;save();render()},
   reset(){confirmReset=true;render()},keep(){confirmReset=false;render()},
-  doreset(){confirmReset=false;try{localStorage.removeItem(STORE)}catch{}S={sections:demoSections(),ui:UI0()};if(!tilesOK)probe();applyBase();render(true);fitAll();toast('Demo data reset.')},
+  doreset(){confirmReset=false;try{localStorage.removeItem(STORE)}catch{}S={sections:demoSections(),ui:UI0()};cutUndo=[];applyBase();render(true);fitAll();toast('Demo data reset.')},
   fit(){fitAll()},zin(){map?.zoomIn()},zout(){map?.zoomOut()}};
+// Undo for splits, joins and surface corrections. Adding an assessment clears it, so undo can never lose one
+function keepCut(s){cutUndo.push({id:s.id,part,json:JSON.stringify(s)});if(cutUndo.length>40)cutUndo.shift()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,key=(b.closest('#key')?'#key ':b.closest('#body')?'#body ':'')+`[data-act="${a}"]`+(b.dataset.v?`[data-v="${b.dataset.v}"]`:'');
   const had=document.activeElement===b;
   if(a.startsWith('rate-')){form.ratings[a.slice(5)]=b.dataset.v;delete form.err.ratings;render()}else ACT[a](b.dataset.v);
   if(had&&!b.isConnected&&document.activeElement===document.body)document.querySelector(key)?.focus({preventScroll:true})});
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg,v=t.dataset.v;if(!c)return;
-  if(c==='row')S.ui.row[v]=t.checked;
-  if(c==='ov')S.ui[v]=t.checked;
+  if(c==='surf'){const s=S.sections.find(x=>x.id===sel);keepCut(s);partsOf(s)[part].surf=t.value}
   if(c==='expect')S.ui.expect=v;
   if(c==='f'){form[t.dataset.k]=t.value;delete form.err[t.dataset.k]}
   if(c==='tag'){const k=t.dataset.k;form[k]=t.checked?[...form[k],t.value]:form[k].filter(x=>x!==t.value);if(!form[k].includes(form[k+'Main']))form[k+'Main']=form[k][0]||''}
@@ -600,27 +647,39 @@ function fitCoords(c,max=14.5,duration=500){if(!map||!c.length)return;const xs=c
 const fitAll=ms=>fitCoords(S.sections.flatMap(s=>s.c),14.5,ms);
 function focusSection(){const s=S.sections.find(x=>x.id===sel);if(s)fitCoords(s.c)}
 
+/* What the bands show. A verdict is drawn unless the line is closed to the activity; a surface only where it is open. */
+function bandFeatures(){const out=[],put=(l,from,to,keep,[c,hollow])=>{for(const x of clip(l,from,to,keep))out.push(ln(slice(l,x.from,x.to),{c:tint(c,hollow?.45:.68),h:!!hollow}))},open=a=>can(a)==='yes',mine=a=>can(a)!=='no';
+  if(S.ui.bands==='surface'){for(const a of ACCESS)if(open(a))out.push(ln(a.c,{c:tint(KINDS[SURF[PATHS[a.path].surface]].c,.68),h:false}));
+    for(const s of S.sections)partsOf(s).forEach((p,i)=>{if(p.surf)put(lined(s.c),...span(s,i),mine,[KINDS[p.surf].c])})}
+  else for(const s of S.sections)partsOf(s).forEach((p,i)=>{const e=look(est(p));if(e)put(lined(s.c),...span(s,i),mine,e)});
+  return out}
+function paintBands(){map.getSource('bands').setData(fc(bandFeatures()));const s=sel&&S.sections.find(x=>x.id===sel),p=PATHS[pathSel];map.getSource('sel').setData(fc(s?[ln(slice(lined(s.c),...span(s,Math.min(part,partsOf(s).length-1))))]:p?[ln(p.c)]:[]))}
+/* The white circles between stretches slide along the section and stop short of their neighbours */
+function cutPins(s){const l=lined(s.c),place=(i,f)=>{const g=20/s.len;s.cuts[i]=Math.min((s.cuts[i+1]??1)-g,Math.max((s.cuts[i-1]??0)+g,f))};
+  s.cuts.forEach((f,i)=>{const el=document.createElement('div');el.className='pin cut';el.innerHTML='<b></b>';el.tabIndex=0;el.dataset.cut=i;
+    for(const[k,v]of Object.entries({role:'slider','aria-label':`Split ${i+1}. Arrow keys move it.`,'aria-valuemin':0,'aria-valuemax':Math.round(s.len),'aria-valuenow':Math.round(f*s.len),'aria-valuetext':flen(f*s.len)+' along'}))el.setAttribute(k,v);
+    const m=new maplibregl.Marker({element:el,draggable:true}).setLngLat(at(l,f*l.len)).addTo(map);let was;
+    m.on('dragstart',()=>{was=JSON.stringify(s)});
+    m.on('drag',()=>{const q=m.getLngLat();place(i,onLine(s.c,[q.lng,q.lat]).m/l.len);m.setLngLat(at(l,s.cuts[i]*l.len));paintBands();
+      const h=$('cuthint');if(h)h.textContent=`${flen(plen(s,i))} on one side, ${flen(plen(s,i+1))} on the other.`;$('body').querySelectorAll('.parts button').forEach((b,k)=>{b.textContent=flen(plen(s,k));b.style.flexGrow=Math.max(.16,plen(s,k)/s.len)})});
+    m.on('dragend',()=>{cutUndo.push({id:s.id,part,json:was});save();render()});
+    el.addEventListener('click',e=>e.stopPropagation());
+    el.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();keepCut(s);place(i,s.cuts[i]+d*10/s.len);save();render();document.querySelector(`[data-cut="${i}"]`)?.focus({preventScroll:true})});
+    pins.push(m)})}
 let pins=[];
 function pin(c,label,cls,onMove){const el=document.createElement('div');el.className='pin '+cls;el.innerHTML=`<b>${label}</b>`;
   const m=new maplibregl.Marker({element:el,draggable:!!onMove}).setLngLat(c).addTo(map);if(onMove)m.on('dragend',()=>{const q=m.getLngLat();onMove([q.lng,q.lat])});pins.push(m)}
-function paint(){if(!ready)return;const u=S.ui;
-  map.getSource('sections').setData(fc(S.sections.map(s=>{const e=est(s);return ln(s.c,{id:s.id,r:e.r,w:e.k==='likely'?THIN:LINES[e.r].w,o:sel&&s.id!==sel?.2:1})})));
-  map.getSource('flags').setData(fc(S.sections.filter(s=>s.flag&&!onFoot()).map(s=>pt(s.flag,{id:s.id,o:sel&&s.id!==sel?.3:1}))));
-  const vis=(id,on)=>map.setLayoutProperty(id,'visibility',on?'visible':'none'),t=u.theme,picking=view==='draw'||(view==='form'&&form?.mode==='new');
-  for(const k in ROW)vis('row-'+k,t==='row'&&u.row[k]);
-  map.setFilter('row-tag',['in',['get','type'],['literal',Object.keys(ROW).filter(k=>u.row[k])]]);vis('row-tag',t==='row');
-  for(const k in GROUPS)vis('surf-'+k,t==='surface');vis('surf-tag',t==='surface');vis('theme-case',t!=='mine');
-  const mine=t==='mine'&&!picking;
-  for(const id of['sec-case','flags','sec-hollow','sec-mark','sec-q',...Object.keys(LINES).map(k=>'sec-'+k)])vis(id,mine);
-  vis('sec-outline',t!=='mine'&&u.outline&&!picking);vis('sec-hit',!picking&&(mine||u.outline));
-  map.setPaintProperty('paths','line-width',picking?3.2:1.6);map.setPaintProperty('paths','line-color',picking?'#2b2430':'#6f6870');map.setPaintProperty('paths-case','line-width',picking?7:4);
-  map.setFilter('sec-sel',['==',['get','id'],sel||'']);
+function paint(){if(!ready)return;const picking=view==='draw'||(view==='form'&&form?.mode==='new');
+  const vis=(id,on)=>map.setLayoutProperty(id,'visibility',on?'visible':'none');
+  paintBands();for(const id of['band','band-in','sec-hit','path-hit'])vis(id,!picking);
+  map.getSource('access').setData(fc(ACCESS.map(a=>{const v=can(a),k=a.road?'road':a.bike==='yes'?'yes':a.foot==='yes'&&a.bike==='no'?'foot':'unknown';return ln(a.c,{k,o:picking||v==='yes'?1:v==='no'?.42:.85,w:picking?3.2:v==='yes'?2.6:1.8})})));
+  map.getSource('sections').setData(fc(S.sections.map(s=>ln(s.c,{id:s.id}))));
   const r=result();map.getSource('draft').setData(fc(r?[ln(r.c)]:[]));
   pins.forEach(p=>p.remove());pins=[];
   if(draft&&draft.mode==='route'){const n=draft.pts.length;draft.pts.forEach((p,i)=>{const via=i>0&&i<n-1;
       pin(at(PATHS[p.path],p.m),i===0?'A':via?i:'B',via?'via':'',view==='draw'?q=>{const h=snap(q,radius(q));if(!h){noSnap();paint();return}remember();draft.pts[i]=h;render()}:null)})}
   else if(r){pin(r.c[0],'A','still');pin(r.c.at(-1),'B','still')}
-  if(sel&&!draft){const s=S.sections.find(x=>x.id===sel);if(s){pin(s.c[0],'A','still');pin(s.c.at(-1),'B','still')}}}
+  if(sel&&!draft){const s=S.sections.find(x=>x.id===sel);if(s?.parts&&view==='detail')cutPins(s)}}
 const radius=q=>{const p=map.project(q),w=map.unproject([p.x+SNAP_PX,p.y]);return Math.max(SNAP_M,dist(q,[w.lng,w.lat]))};
 const noSnap=()=>toast('The app has no path data here, even if the basemap shows a path. You can draw it instead.','Draw freehand',()=>{if(draft)ACT.mode('free')});
 function tap(q){const d=draft;if(d.mode==='free')return;const n=d.pts.length;
@@ -637,7 +696,7 @@ function applyBase(){if(!ready)return;const want=S.ui.base==='cyclosm',on=want&&
   const b=want&&tilesOK===false;$('banner').hidden=!b;$('app').classList.toggle('hasbanner',b)}
 async function probe(){                          // ask for one tile first, so a blocked host never leaves a blank map
   try{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000),r=await fetch(TILES[0].replace('{z}/{x}/{y}','12/2027/1327'),{signal:c.signal});clearTimeout(t);tilesOK=r.ok}catch{tilesOK=false}
-  if(tilesOK)tileErr=0;applyBase();if(view==='layers')render()}
+  tileErr=0;applyBase();if(view==='layers')render()}
 let tileErr=0;
 function startMap(){
   if(!window.maplibregl)throw Error('no library');
@@ -648,25 +707,20 @@ function startMap(){
       rivers:{type:'geojson',data:fc(RIVERS.map(c=>ln(c)))},lake:{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[...LAKE,LAKE[0]]]}}},
       area:{type:'geojson',data:ln([[BBOX[0],BBOX[1]],[BBOX[2],BBOX[1]],[BBOX[2],BBOX[3]],[BBOX[0],BBOX[3]],[BBOX[0],BBOX[1]]])},
       cyclosm:{type:'raster',tiles:TILES,tileSize:256,maxzoom:19,bounds:[BBOX[0]-.25,BBOX[1]-.15,BBOX[2]+.25,BBOX[3]+.15]},
-      paths:{type:'geojson',data:fc(Object.values(PATHS).map(p=>ln(p.c,{surface:p.surface,g:SURF[p.surface][1]})))},
-      rows:{type:'geojson',data:fc(ROWS.map(r=>ln(r.c,{type:r.type})))},
-      sections:{type:'geojson',data:fc([])},flags:{type:'geojson',data:fc([])},draft:{type:'geojson',data:fc([])}},
-    layers:[{id:'bg',type:'background',paint:{'background-color':'#f3f1e8'}},
+      paths:{type:'geojson',data:fc(Object.values(PATHS).map(p=>ln(p.c,{id:p.id})))},access:{type:'geojson',data:fc([])},bands:{type:'geojson',data:fc([])},sel:{type:'geojson',data:fc([])},
+      sections:{type:'geojson',data:fc([])},draft:{type:'geojson',data:fc([])}},
+    layers:[{id:'bg',type:'background',paint:{'background-color':PAPER}},
       {id:'hills',type:'fill',source:'hills',paint:{'fill-color':'#b99a63','fill-opacity':.15}},
       {id:'rivers',type:'line',source:'rivers',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#8dbbd6','line-width':['interpolate',['linear'],['zoom'],9,1.5,15,6]}},
       {id:'lake',type:'fill',source:'lake',paint:{'fill-color':'#a9cfe4'}},
       {id:'cyclosm',type:'raster',source:'cyclosm',layout:{visibility:'none'},paint:{'raster-opacity':.6,'raster-saturation':-.55}},
       {id:'area',type:'line',source:'area',paint:{'line-color':'#8b7b8c','line-width':1.5,'line-dasharray':[4,3]}},
-      {id:'sec-sel',type:'line',source:'sections',filter:['==',['get','id'],''],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffd83d','line-width':17}},
-      {id:'theme-case',type:'line',source:'paths',layout:{'line-join':'round','line-cap':'round',visibility:'none'},paint:{'line-color':'#fff','line-width':9}},
-      {id:'paths-case',type:'line',source:'paths',layout:{'line-join':'round'},paint:{'line-color':'#fff','line-width':4}},
-      {id:'paths',type:'line',source:'paths',layout:{'line-join':'round'},paint:{'line-color':'#6f6870','line-width':1.6}},
-      ...Object.entries(ROW).map(([k,o])=>({id:'row-'+k,type:'line',source:'rows',filter:['==',['get','type'],k],layout:{'line-join':'round',visibility:'none'},paint:{'line-color':o.c,'line-width':5}})),
-      ...Object.entries(GROUPS).map(([k,o])=>({id:'surf-'+k,type:'line',source:'paths',filter:['==',['get','g'],k],layout:{'line-join':'round','line-cap':o.cap||'butt',visibility:'none'},paint:{'line-color':o.c,'line-width':5,...(o.d?{'line-dasharray':o.d}:{})}})),
-      {id:'sec-outline',type:'line',source:'sections',layout:{'line-join':'round',visibility:'none'},paint:{'line-color':'#241a26','line-width':1.6,'line-gap-width':10}},
-      {id:'sec-case',type:'line',source:'sections',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#fff','line-width':9,'line-opacity':['get','o']}},
-      ...Object.entries(LINES).map(([k,r])=>({id:'sec-'+k,type:'line',source:'sections',filter:['==',['get','r'],k],layout:{'line-join':'round','line-cap':r.cap||'butt'},paint:{'line-color':r.c,'line-width':['get','w'],'line-opacity':['get','o'],...(r.d?{'line-dasharray':r.d}:{})}})),
-      {id:'sec-hollow',type:'line',source:'sections',filter:['in',['get','r'],['literal',['na','unsure']]],layout:{'line-join':'round'},paint:{'line-color':'#fff','line-width':4,'line-opacity':['get','o']}},
+      ...[['sel-out','#14202a',19],['sel-in',PAPER,15]].map(([id,c,w])=>({id,type:'line',source:'sel',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':c,'line-width':w}})),
+      {id:'band',type:'line',source:'bands',layout:{'line-join':'round'},paint:{'line-color':['get','c'],'line-width':13}},
+      {id:'band-in',type:'line',source:'bands',filter:['get','h'],layout:{'line-join':'round'},paint:{'line-color':PAPER,'line-width':8}},
+      ...[['road-case','#8b8d8c',6],['road','#fff',4]].map(([id,c,w])=>({id,type:'line',source:'access',filter:['==',['get','k'],'road'],layout:{'line-join':'round'},paint:{'line-color':c,'line-width':w}})),
+      ...[['yes',LINE,[4.2,1.5]],['foot',LINE,[1.5,1.35]],['unknown','#5f686c',[.7,2.8]]].map(([k,c,d])=>({id:'acc-'+k,type:'line',source:'access',filter:['==',['get','k'],k],layout:{'line-join':'round'},paint:{'line-color':c,'line-width':['get','w'],'line-opacity':['get','o'],'line-dasharray':d}})),
+      {id:'path-hit',type:'line',source:'paths',paint:{'line-color':'#000','line-opacity':0,'line-width':26}},
       {id:'sec-hit',type:'line',source:'sections',paint:{'line-color':'#000','line-opacity':0,'line-width':26}},
       {id:'draft-case',type:'line',source:'draft',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffd83d','line-width':13}},
       {id:'draft',type:'line',source:'draft',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#111','line-width':4.5}}]}});
@@ -678,29 +732,12 @@ function startMap(){
   for(const[n,x,y,k='']of PLACES){const el=document.createElement('div');el.className='place '+k;el.textContent=n;new maplibregl.Marker({element:el}).setLngLat([x,y]).addTo(map)}
   const far=()=>$('mapwrap').classList.toggle('far',map.getZoom()<11.3);map.on('zoom',far);far();
   map.on('load',()=>{
-    document.fonts?.load?.('700 24px "Source Sans 3"').catch(()=>{});
-    const c=document.createElement('canvas');c.width=c.height=56;const g=c.getContext('2d');g.scale(2,2);
-    g.beginPath();g.arc(14,14,12.5,0,7);g.fillStyle='#ffe27a';g.fill();g.lineWidth=2;g.strokeStyle='#241a26';g.stroke();
-    g.fillStyle='#241a26';g.fillRect(9,7,2,15);g.beginPath();g.moveTo(11,7.5);g.lineTo(20,7.5);g.lineTo(17.4,11);g.lineTo(20,14.5);g.lineTo(11,14.5);g.fill();
-    map.addImage('flag',g.getImageData(0,0,56,56),{pixelRatio:2});
-    map.addLayer({id:'flags',type:'symbol',source:'flags',layout:{'icon-image':'flag','icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'icon-opacity':['get','o']}},'sec-hit');
-    const xc=document.createElement('canvas');xc.width=xc.height=28;const xg=xc.getContext('2d');xg.lineCap='round';
-    for(const[col,w]of[['#fff',9],['#111',5]]){xg.strokeStyle=col;xg.lineWidth=w;xg.beginPath();xg.moveTo(6,6);xg.lineTo(22,22);xg.moveTo(22,6);xg.lineTo(6,22);xg.stroke()}
-    map.addImage('unfeasible',xg.getImageData(0,0,28,28),{pixelRatio:2});
-    const tag=(id,text,col,round)=>{const c=document.createElement('canvas');let g=c.getContext('2d');const font='700 24px "Source Sans 3",system-ui,sans-serif';g.font=font;const w=round?34:Math.ceil(g.measureText(text).width)+20;c.width=w+4;c.height=38;g=c.getContext('2d');
-      g.beginPath();g.roundRect(2,2,w,34,round?17:8);g.fillStyle=col;g.fill();g.lineWidth=3;g.strokeStyle='#fff';g.stroke();g.font=font;g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2+2,20);map.addImage(id,g.getImageData(0,0,c.width,38),{pixelRatio:2})};
-    tag('unsure','?','#4b4650',true);
-    for(const k in ROW)tag('row-'+k,ROW[k].tag,ROW[k].c);
-    for(const k in SURF)tag('surf-'+k,SURF[k][0],GROUPS[SURF[k][1]].c);
-    for(const[id,k,gap,turn]of[['sec-mark','unfeasible',18,'map'],['sec-q','unsure',60,'viewport']])
-      map.addLayer({id,type:'symbol',source:'sections',filter:['==',['get','r'],k],layout:{'symbol-placement':'line','symbol-spacing':gap,'icon-image':k,'icon-rotation-alignment':turn,'icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'icon-opacity':['get','o']}},'flags');
-    // The name is written on the line: once per path when zoomed out, repeated when zoomed in
-    for(const[id,src,img]of[['row-tag','rows',['concat','row-',['get','type']]],['surf-tag','paths',['concat','surf-',['get','surface']]]])
-      map.addLayer({id,type:'symbol',source:src,layout:{visibility:'none','symbol-placement':['step',['zoom'],'line-center',14,'line'],'symbol-spacing':200,'icon-image':img,'icon-rotation-alignment':'viewport','icon-padding':1}},'sec-hit');
     ready=true;applyBase();render();setHand();if(!draft)fitAll(0)});
   map.on('click',e=>{const q=[e.lngLat.lng,e.lngLat.lat];if(view==='draw')return tap(q);if(view==='form'||!ready)return;
-    const near=map.queryRenderedFeatures(e.point,{layers:['sec-hit','flags']}).map(f=>S.sections.find(s=>s.id===f.properties.id)).filter(Boolean).sort((a,b)=>onLine(a.c,q).d-onLine(b.c,q).d)[0];
-    if(near)ACT.open(near.id)});
+    const hit=(id,all)=>map.queryRenderedFeatures(e.point,{layers:[id]}).map(f=>all(f.properties.id)).filter(Boolean).map(o=>({o,h:onLine(o.c,q)})).sort((a,b)=>a.h.d-b.h.d)[0];
+    const n=hit('sec-hit',id=>S.sections.find(s=>s.id===id)),p=hit('path-hit',id=>PATHS[id]);
+    if(n&&(!p||n.h.d<=p.h.d+3)){const f=n.h.m/lined(n.o.c).len,same=sel===n.o.id&&view==='detail';if(!same)ACT.open(n.o.id);part=cutsOf(n.o).filter(x=>x<f).length;tapped=f;render()}
+    else if(p){sel=null;pathSel=p.o.id;view='path';size='half';render(true);fitCoords(p.o.c)}});
   /* freehand strokes, mouse or one finger */
   let stroke=null,lastPx;
   const drawing=()=>draft&&view==='draw'&&draft.mode==='free'&&draft.hand==='draw';
@@ -709,16 +746,16 @@ function startMap(){
   const end=()=>{if(!stroke)return;const s=stroke;stroke=null;if(s.length<2){paint();return}remember();draft.strokes.push(s);render()};
   map.on('mousedown',begin);map.on('mousemove',move);window.addEventListener('mouseup',end);
   map.on('touchstart',begin);map.on('touchmove',move);map.on('touchend',end);map.on('touchcancel',()=>{stroke=null;paint()});
-  window.trailDemo={map,PATHS,at,est,upgrade,sections:()=>S.sections};               // handy in the console
-  probe()}
+  window.trailDemo={map,PATHS,at,est,upgrade,lined,partsOf,sections:()=>S.sections};               // handy in the console
+  if(S.ui.base==='cyclosm')probe()}
 
 /* ------------------------------------------------------------------ start */
 function start(d){load();
-  if(d?.view){({view,sel,draft,form,size}=d);if(d.sections)S.sections=d.sections.map(upgrade);if(form)form={...newForm(form.mode),...form}}
+  if(d?.view){({view,sel,draft,form,size}=d);part=d.part||0;pathSel=d.pathSel||null;if(d.sections)S.sections=d.sections.map(upgrade);if(form)form={...newForm(form.mode),...form}}
   $('key').open=wide.matches;render();
   try{startMap()}catch(err){map=null;$('map').innerHTML='<p style="padding:110px 24px;color:#241a26;max-width:44ch">The map can’t start in this browser. You can still browse sections and add assessments.</p>'}}
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({view,sel,draft,form,size,sections:S.sections}));
+hot?.snapshot?.(()=>({view,sel,part,pathSel,draft,form,size,sections:S.sections}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>

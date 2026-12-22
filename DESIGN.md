@@ -14,7 +14,7 @@ Last updated 22 December 2026. The prototype is `index.html`, and all its path d
 
 **Picking this up again? Read [HANDOVER.md](HANDOVER.md) first.** It lists where work stopped and the questions waiting for the owner.
 
-**Start with section 5b.** How to display access, terrain and verdicts together is the hardest open problem.
+**Start with section 5b.** It covers how access, terrain and verdicts are shown together. The chosen design, line and band, is now in the prototype.
 
 ## 1. What the product is for
 
@@ -50,8 +50,8 @@ The prototype answers the first, has a trial answer to the second, and does not 
 - **Decided: paths closed to the chosen activity fade.** They do not disappear.
 - **Decided: permissive routes carry no mark on the map**, as long as "who says so" is complete.
 - **Decided: surface is off by default**, and written surface labels are rejected as clunky.
-- **On trial: one switch for what the bands show**, verdict or surface, each with its own colours and key. The owner's idea.
-- **Decided: splits are moved by dragging their marker on the map.** The slider was rejected. The rest of splitting is on trial. See section 5b.
+- **Decided: one switch for what the bands show**, verdict or surface, each with its own colours and key. The owner's idea. The surface groups are "good to start", so expect to adjust them.
+- **Decided: a split is a mark, moved by dragging its marker on the map.** The slider was rejected. See section 5b.
 - **Decided: layout.** Map with a side panel on a laptop; full-screen map with a bottom sheet on a phone. Nothing needs hover.
 
 ## 3. What worked
@@ -78,14 +78,19 @@ The prototype answers the first, has a trial answer to the second, and does not 
 - **The rating form was long.** Lasting facts now sit in their own part, closed when adding to an existing section.
 - **CyclOSM competed with the app's lines.** It is now faded and less colourful. This may have been the wrong fix, because the owner values its lines. See section 5b.
 
+### Fixed by line and band, 22 December 2026
+
+- **Three separate views** are replaced by one map. See section 5b.
+- **"No right of way recorded" was too broad.** Public roads, permission, not known and "no path data" are now told apart.
+- **One rating for a mixed section.** It can be split, and each stretch rated.
+- **A path with no section could not be opened.** Tapping it now answers access and terrain, and offers to rate it.
+
 ### Not fixed
 
-- **The display layer does not work.** Splitting it into three views did not help. See section 5b.
 - **Paths visible on the basemap may not exist to the app.** The message is better, but the cause remains. See section 6.
-- **Overlapping sections blur together** on the main map: one line shows through the gaps in another. Opening a section fades the others, but the overview needs a rule, such as side-by-side lines or one merged verdict per stretch.
+- **Overlapping sections hide each other.** Bands are now solid tints, so they no longer mix into a third colour, but the one drawn last wins. The overview still needs a rule, such as side-by-side bands or one merged verdict per stretch.
 - **"Latest" can still mislead** when no expected conditions are chosen, because one frozen day replaces a good summer verdict. Consider asking for expected conditions first.
-- **One rating covers a whole mixed section**, even where only part is rough or footpath. Offer to split where legal status or surface changes. Splitting by hand is on trial in section 5b.
-- **"No right of way recorded" is too broad.** It covers public roads, permissive paths and paths with no known access. Only "not in the app's data" has been separated so far.
+- **The app does not offer to split** where access or surface changes. Splitting by hand works.
 - **There is no way to edit or delete** a section or assessment.
 
 ## 5. Rethinking conditions
@@ -131,7 +136,7 @@ Rule 1 has an exception: it is switched off for dry when the main ground is sand
 ### How it appears
 
 - **Section page**: leads with every condition for the chosen activity, each marked as seen, worked out or unknown, with its source. Dated history sits below.
-- **Map**: thick lines were seen, thin lines were worked out, and a hollow line with a question mark means assessed but unknown for these conditions. A plain hollow line means not assessed.
+- **Map**: a solid band was seen, a hollow band was worked out, and a hollow grey band means assessed but not known for these conditions. No band means no verdict for the activity.
 - **"Depends on the weather"** appears when dry-to-waterlogged verdicts differ by two steps or more. It is calculated, not typed in.
 - **What's always there** (ground, features, grade, direction) belongs to the section. Each assessment records what varied that day, such as mud or ice.
 - **Mud moved** from the ground list to "that day", because it comes and goes.
@@ -155,7 +160,7 @@ All three were drawn at once as coloured, patterned lines. Together with six rat
 
 ### Rejected: one subject at a time
 
-Built on 22 December and not accepted by the owner the same day. It made each view readable, but it split up one decision, and its rights of way did not follow OS conventions. It is still in the prototype. Kept here so it is not tried again without a reason.
+Built on 22 December and not accepted by the owner the same day. It made each view readable, but it split up one decision, and its rights of way did not follow OS conventions. It has been removed from the prototype. Kept here so it is not tried again without a reason.
 
 - The map shows **My sections**, **Rights of way** or **Surface**, chosen from the key or the Layers tab. The key lists only what is showing.
 - Each view can therefore use strong, well-separated colours, and reuse them.
@@ -170,7 +175,7 @@ You can no longer see a verdict and its right of way at the same moment on the m
 
 ## 5b. The display problem: five decisions, many sources
 
-**Status: partly decided. This is the hardest problem in the project.** How access is worked out is now settled in outline; the owner has chosen how to draw it, and that design is being tested for crowding. The one-subject-at-a-time views in section 5a were tried and did not solve it.
+**Status: display decided and built into the prototype. How access is worked out is settled in outline.** The one-subject-at-a-time views in section 5a were tried and did not solve it.
 
 ### The challenge
 
@@ -398,7 +403,7 @@ Without labels, the running map stays readable with nearly every path rated.
 
 **The cost:** someone who cannot tell the colours apart must tap a path to learn its verdict. Requirement 7 below asked for colour-blind users to be served, and this has not been tested. If the app is ever shared, offer patterns as a setting.
 
-### On trial: bands show verdict or surface
+### Decided: bands show verdict or surface
 
 Written surface labels felt clunky. The owner suggested switching the band between verdict and surface instead, and the trial page now does this.
 
@@ -412,7 +417,7 @@ Written surface labels felt clunky. The owner suggested switching the band betwe
 
 **Requested by the owner:** if a path is one line on the map but changes significantly part way, mark the change by hand or split it.
 
-**Proposed, and working on the trial page:** do both with one action. A split is a **mark on the path**, not a cut into separate paths.
+**Decided, and built into the prototype:** do both with one action. A split is a **mark on the path**, not a cut into separate paths.
 
 - The path keeps one name, one access answer and one set of sources. The access line does not change.
 - Each stretch between marks has its own surface and its own verdicts.
@@ -429,8 +434,18 @@ Why not separate paths: access would have to be stored and checked twice, and th
 
 - OpenStreetMap already breaks a path where its own tags change, so many changes need no mark.
 - If **access** changes part way, such as a "Please Dismount" stretch, the same mark could carry an access override. Not built.
-- Removing a split on the trial page keeps the longer stretch's answers. The full app must keep both histories.
+- Joining two stretches in the prototype keeps both histories. The surface and lasting facts come from the longer one.
 - Marks must be stored as positions on the app's own copy of the line, so an OpenStreetMap edit cannot move them (section 8).
+
+### How it is built into the prototype
+
+- **Data is still invented.** The page is public, so it keeps the made-up paths. It gains made-up permissive paths, a path with unknown access, dated sources and one split section.
+- **The plain basemap is now the default.** CyclOSM is a choice on the Map tab, and its tiles are not requested until it is chosen.
+- **Sections are what gets split**, because the prototype rates sections rather than whole paths. Each stretch has its own surface, lasting facts and history.
+- **Access is worked out along the line**, so one section can say "Yes for 1.33 km. Feet only for 510 m." A band is not drawn where the activity is not allowed.
+- **A section wholly closed to the activity stops after terrain**, but its history stays visible.
+- **Sections saved by earlier versions still open.**
+- **Undo** covers splits, joins and surface corrections. Rating a stretch clears it, so undo can never remove an assessment.
 
 ### "Who says so" must be complete
 
@@ -442,7 +457,7 @@ This is the condition for not marking permissive routes on the map. Every path m
 - when OpenStreetMap is the only source for a permission, that it is the only one
 - anything still to be checked, such as the signs on the path into Longshaw
 
-**The owner is happy with this.** One gap remains: only the partnership's map has a date. The dates of the council records and OpenStreetMap tags still need adding.
+**The owner is happy with this.** In the prototype every invented source has a date. On the Burbage trial page only the partnership's map does, so real council and OpenStreetMap dates are still to be collected.
 
 ### Answered by the owner, 22 December 2026
 
@@ -459,9 +474,7 @@ This is the condition for not marking permissive routes on the map. Every path m
 
 ### Questions still open
 
-1. Does dragging splits feel right, including on a real phone?
-2. Does switching the bands between verdict and surface work, and are the surface groups right?
-3. Should the map show open access land when the activity is running?
+1. Should the map show open access land when the activity is running?
 
 ### Still to check
 
@@ -580,3 +593,4 @@ Not tested: a real phone, screen readers, colour-blind simulation, measured text
 - Owner chose design A, with closed paths faded, no mark for permissive routes, and surface as a switch that starts off. Asked for a way to mark a change part way along a path.
 - Built a second trial page: design A with up to 189 invented verdicts, a full "who says so", and splitting. Bands cope with crowding; labels do not when running. The prototype is still unchanged.
 - Owner feedback on the trial page: verdict labels and band patterns removed, splits dragged on the map instead of by slider, "who says so" accepted. Surface labels replaced by a switch between verdict and surface bands, on trial.
+- Owner confirmed dragging and the verdict or surface switch, and accepted the surface groups as a start. Line and band built into `index.html`, replacing the three views.
