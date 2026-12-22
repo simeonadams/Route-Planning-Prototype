@@ -492,8 +492,8 @@ const ACT={
   cancel(){const old=draft,oldForm=form,some=old.pts.length||old.strokes.length;view='sections';size='peek';form=null;endDraft();render(true);
     if(some)toast('Selection discarded.','Undo',()=>{draft=old;form=oldForm;view='draw';render(true);setHand()})},
   torate(){form=form?.mode==='new'?form:newForm('new');view='form';render(true);setHand()},
-  addass(){form=newForm('add');view='form';render(true)},
-  formback(){if(form.mode==='new')view='draw';else{form=null;view='detail';size='half'}render(true);setHand()},
+  addass(){form=form?.mode==='add'&&form.sid===sel?form:{...newForm('add'),sid:sel};view='form';render(true)},
+  formback(){if(form.mode==='new')view='draw';else{view='detail';size='half'}render(true);setHand()},
   saveform:saveForm,
   base(v){S.ui.base=v;save();if(v==='cyclosm'&&!tilesOK)probe();applyBase();render()},
   retry(){probe()},
@@ -531,18 +531,18 @@ matchMedia('(max-width:599px)').addEventListener('change',()=>render());
 /* ------------------------------------------------------------------ map */
 const fc=f=>({type:'FeatureCollection',features:f}), ln=(c,p={})=>({type:'Feature',properties:p,geometry:{type:'LineString',coordinates:c}}), pt=(c,p={})=>({type:'Feature',properties:p,geometry:{type:'Point',coordinates:c}});
 const blob=([x,y,rx,ry],k,seed)=>{const r=rng(seed*331+7),a=r()*6,b=r()*6,o=[];for(let i=0;i<=48;i++){const t=i/48*2*Math.PI,w=k*(1+.16*Math.sin(3*t+a)+.09*Math.sin(5*t+b));o.push([x+rx*w*Math.cos(t),y+ry*w*Math.sin(t)])}return{type:'Feature',properties:{k},geometry:{type:'Polygon',coordinates:[o]}}};
-function padding(){if(!phone())return{top:60,bottom:60,left:60,right:70};const a=$('app'),nav=a.classList.contains('busy')?0:112,ph=view==='form'?0:Math.min($('panel').offsetHeight||60,innerHeight*.58);
-  const want={peek:60,half:innerHeight*(nav?.46:.56),full:innerHeight*.5}[view==='draw'?'':size]||ph;return{top:110,bottom:nav+want+30,left:36,right:64}}
-function fitCoords(c,max=14.5){if(!map||!c.length)return;const xs=c.map(p=>p[0]),ys=c.map(p=>p[1]);map.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:padding(),maxZoom:max,duration:500})}
-const fitAll=()=>fitCoords(S.sections.flatMap(s=>s.c));
+function padding(){const extra=$('banner').hidden?0:60;if(!phone())return{top:60+extra,bottom:60,left:wide.matches&&$('key').open?260:60,right:80};const a=$('app'),nav=a.classList.contains('busy')?0:112,ph=view==='form'?0:Math.min($('panel').offsetHeight||60,innerHeight*.58);
+  const want={peek:60,half:innerHeight*(nav?.46:.56),full:innerHeight*.5}[view==='draw'?'':size]||ph;return{top:110+extra,bottom:nav+want+30,left:36,right:64}}
+function fitCoords(c,max=14.5,duration=500){if(!map||!c.length)return;const xs=c.map(p=>p[0]),ys=c.map(p=>p[1]);map.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:padding(),maxZoom:max,duration})}
+const fitAll=ms=>fitCoords(S.sections.flatMap(s=>s.c),14.5,ms);
 function focusSection(){const s=S.sections.find(x=>x.id===sel);if(s)fitCoords(s.c)}
 
 let pins=[];
 function pin(c,label,cls,onMove){const el=document.createElement('div');el.className='pin '+cls;el.innerHTML=`<b>${label}</b>`;
   const m=new maplibregl.Marker({element:el,draggable:!!onMove}).setLngLat(c).addTo(map);if(onMove)m.on('dragend',()=>{const q=m.getLngLat();onMove([q.lng,q.lat])});pins.push(m)}
 function paint(){if(!ready)return;const u=S.ui;
-  map.getSource('sections').setData(fc(S.sections.map(s=>{const v=verdict(s);return ln(s.c,{id:s.id,r:v.r,o:v.faded?.28:1})})));
-  map.getSource('flags').setData(fc(S.sections.filter(s=>s.flag).map(s=>pt(s.flag,{id:s.id,o:verdict(s).faded?.4:1}))));
+  map.getSource('sections').setData(fc(S.sections.map(s=>{const v=verdict(s);return ln(s.c,{id:s.id,r:v.r,o:sel&&s.id!==sel?.2:v.faded?.28:1})})));
+  map.getSource('flags').setData(fc(S.sections.filter(s=>s.flag).map(s=>pt(s.flag,{id:s.id,o:sel&&s.id!==sel?.3:verdict(s).faded?.4:1}))));
   const vis=(id,on)=>map.setLayoutProperty(id,'visibility',on?'visible':'none');
   for(const k in ROW)vis('row-'+k,u.row[k]);
   vis('surface',u.surface);
@@ -615,7 +615,7 @@ function startMap(){
     g.fillStyle='#241a26';g.fillRect(9,7,2,15);g.beginPath();g.moveTo(11,7.5);g.lineTo(20,7.5);g.lineTo(17.4,11);g.lineTo(20,14.5);g.lineTo(11,14.5);g.fill();
     map.addImage('flag',g.getImageData(0,0,56,56),{pixelRatio:2});
     map.addLayer({id:'flags',type:'symbol',source:'flags',layout:{'icon-image':'flag','icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'icon-opacity':['get','o']}},'sec-hit');
-    ready=true;applyBase();render();setHand();if(!draft)fitAll()});
+    ready=true;applyBase();render();setHand();if(!draft)fitAll(0)});
   map.on('click',e=>{const q=[e.lngLat.lng,e.lngLat.lat];if(view==='draw')return tap(q);if(view==='form'||!S.ui.mine||!ready)return;
     const near=map.queryRenderedFeatures(e.point,{layers:['sec-hit','flags']}).map(f=>S.sections.find(s=>s.id===f.properties.id)).filter(Boolean).sort((a,b)=>onLine(a.c,q).d-onLine(b.c,q).d)[0];
     if(near)ACT.open(near.id)});
