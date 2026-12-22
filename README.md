@@ -7,3 +7,6 @@ for navigation or to decide where you may ride.
 
 Open `index.html` in a browser. It needs a connection for MapLibre GL JS and the CyclOSM
 tiles, and falls back to a plain schematic basemap if the tiles are blocked.
+
+See [DESIGN.md](DESIGN.md) for the design decisions, what worked, what didn't, and the
+proposals for a full version.
