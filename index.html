@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Trail catalogue prototype</title>
+<meta name="claude:search" content="A clickable prototype of a private trail catalogue: a map of local paths where a rider records a dated verdict on each section for road, gravel and mountain bikes. You select a section by tapping two points, rate it, read its history, and switch bikes, filters and map layers. Map with a side panel on desktop and a bottom sheet on phones. All data is synthetic.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#1d1720);--ink:light-dark(#241a26,#f3ecf4);--soft:light-dark(#f4eff3,#2b2330);
+  --line:light-dark(#d5c9d4,#4b3e50);--edge:light-dark(#8b7b8c,#8d7d92);--mute:light-dark(#625664,#bfb1c3);
+  --pri:light-dark(#5d2e5f,#dcaedf);--on:light-dark(#fff,#2a1030);
+  --warn:light-dark(#fff0b8,#4a3a08);--warn-ink:light-dark(#3d2f00,#ffeeb0);
+  --nav:0px;--sheet:0px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Source Sans 3",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"National Park","Source Sans 3",system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:24px}h2{font-size:23px}h3{font-size:17px}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);padding:8px 14px;font-weight:600;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--pri);border-color:var(--pri);color:var(--on)}
+button.link{border:0;background:none;padding:8px 4px;color:var(--pri);text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.mute{color:var(--mute)}.small{font-size:14px}
+
+/* Desktop: map left, panel right */
+#app{position:relative;height:100%;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 380px}
+#mapwrap{grid-area:1/1/4/2;position:relative;background:#eceadf}
+#map{position:absolute;inset:0}
+#head{grid-area:1/2;padding:16px 18px 10px;border-left:1px solid var(--line)}
+#nav{grid-area:2/2;padding:0 18px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+#panel{grid-area:3/2;border-left:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg)}
+#app.busy #panel{grid-row:2/4}#app.busy #nav{display:none}
+#body{flex:1;overflow-y:auto;padding:16px 18px 24px;overscroll-behavior:contain}
+#foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:10px}
+#foot button{flex:1}
+#grab{display:none}
+
+.seg{display:flex;border:1px solid var(--edge);border-radius:8px;overflow:hidden;background:var(--bg)}
+.seg button{flex:1;border:0;border-radius:0;padding:8px 6px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--pri);color:var(--on)}
+.seg button:focus-visible{outline-offset:-4px;outline-color:currentColor}
+#head .seg{margin-top:12px}
+#nav .tabs{display:flex;gap:4px;margin-top:8px}
+#nav .tabs button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 2px;color:var(--mute)}
+#nav .tabs button[aria-pressed=true]{border-bottom-color:var(--pri);color:var(--ink)}
+#new{width:100%}
+
+/* Things that sit on the map: always on a light "paper" ground */
+.paper{color-scheme:light;background:#fffffff2;color:#241a26;border:1px solid #b9adb9;border-radius:8px}
+#banner{position:absolute;z-index:3;top:12px;left:12px;right:12px;max-width:620px;padding:6px 6px 6px 14px;display:flex;align-items:center;gap:8px;background:#fff0b8;color:#3d2f00;border-color:#bd9a2d;font-size:15px}
+#banner p{flex:1}#banner button{background:none;border:0;padding:8px 10px;color:inherit;text-decoration:underline}
+#key{position:absolute;z-index:2;left:12px;bottom:44px;width:222px;font-size:14px}
+#key summary{padding:11px 12px;font-weight:700;cursor:pointer;min-height:44px}
+#key ul{list-style:none;margin:0;padding:0 12px 6px}
+#key li{display:flex;align-items:center;gap:9px;padding:2px 0}
+#key .sub{padding:4px 12px 2px;font-weight:700}
+.sw{flex:none;width:46px;height:14px;background:#fff;border-radius:3px;display:block}
+#tools{position:absolute;z-index:2;right:12px;bottom:44px;display:grid;gap:6px}
+#tools button{width:46px;height:46px;padding:0;background:#fff;color:#241a26;border-color:#b9adb9;display:grid;place-items:center}
+.maplibregl-ctrl-bottom-left{z-index:2}
+.maplibregl-ctrl-attrib,.maplibregl-ctrl-attrib a{color:#241a26!important}
+.place{font:600 14px/1.1 "Source Sans 3",sans-serif;color:#3b3530;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;pointer-events:none;white-space:nowrap}
+.place.hill{font-weight:400;font-style:italic;font-size:13px;color:#6a5638}
+.place.water{font-weight:400;font-style:italic;font-size:13px;color:#245f86}
+.tiles .place{display:none}
+.far .place.hill,.far .place.water,.far .place.minor{display:none}
+.pin{width:44px;height:44px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.pin b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#111;color:#fff;border:3px solid #ffd83d;font:700 14px/1 "Source Sans 3",sans-serif}
+.pin.via b{background:#fff;color:#111;border-color:#111}
+.pin.still{cursor:default;pointer-events:none}.pin.still b{width:24px;height:24px;border-width:2px;font-size:13px}
+#toast{position:absolute;z-index:9;left:50%;top:76px;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 24px));background:#241a26;color:#fff;border-radius:8px;padding:6px 6px 6px 14px;display:flex;align-items:center;gap:8px;min-height:44px}
+#toast{pointer-events:none}#toast button{pointer-events:auto;background:none;border:0;color:#ffd83d;text-decoration:underline}
+
+/* Panel content */
+.list{list-style:none;margin:10px 0 0;padding:0}
+.list button{width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:11px 0;display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:2px 10px;font-weight:400;align-items:center}
+.list b{font-weight:600}.list button>:nth-child(3),.list button>:nth-child(5){justify-self:end}.list .chip{grid-row:1/3}
+.chip{background:#fff;border:1px solid var(--line);border-radius:5px;padding:5px 5px;display:grid;place-items:center}
+.chip .sw{width:44px}
+.fp{color:light-dark(#7a5600,#ffd877);font-weight:600;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer}
+.row input{width:22px;height:22px;accent-color:var(--pri);flex:none;margin:0}
+.row span{flex:1}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend,.lab{font-weight:700;padding:0;margin:0 0 6px;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--edge);border-radius:8px}
+.opts input:checked+span{background:var(--pri);border-color:var(--pri);color:var(--on);font-weight:600}
+.opts input:focus-visible+span{outline:3px solid var(--pri);outline-offset:2px}
+.main{margin-top:10px;padding:10px 12px;background:var(--soft);border-radius:8px}
+.main .lab{font-size:15px}
+input[type=text],input[type=date],textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);font-size:16px}
+textarea{min-height:84px;resize:vertical}
+.rate{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.rate .seg button{font-size:14px;padding:6px 2px;line-height:1.15}
+.warnbox{background:var(--warn);color:var(--warn-ink);border-radius:8px;padding:11px 13px;margin:12px 0;display:flex;gap:10px}
+.warnbox svg{flex:none;margin-top:2px}
+.err{color:light-dark(#a3123a,#ff9db4);font-weight:600;margin-top:6px}
+.legal{margin:14px 0 18px}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:8px 0;gap:2px}
+.bar i{display:block;min-width:4px}
+.legal ul{list-style:none;padding:0;margin:0}
+.legal li{display:flex;gap:9px;align-items:center;padding:2px 0}.legal li span:nth-child(2){flex:1}
+.hist{list-style:none;margin:10px 0 0;padding:0}
+.hist>li{border-top:1px solid var(--line);padding:14px 0}
+.hist .top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0}
+.trio div{font-size:14px;line-height:1.25}.trio .chip{margin-bottom:4px;justify-items:start}
+.trio b{display:block}
+.used{display:inline-block;background:var(--soft);border-radius:5px;padding:3px 8px;font-size:14px;margin-bottom:4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts button{flex:1 1 auto}
+.vias{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.big{font:700 30px/1.1 "National Park","Source Sans 3",sans-serif}
+.sect{margin:0 0 22px}
+#demo{padding-top:14px;border-top:1px solid var(--line)}
+
+@media(min-width:600px) and (max-width:899px){#app{grid-template-columns:minmax(0,1fr) 320px}}
+/* Phone: full-screen map, bottom sheet */
+@media(max-width:599px){
+  :root{--nav:112px}
+  #app{display:block}
+  #mapwrap{position:absolute;inset:0}
+  #head{position:absolute;z-index:4;top:0;left:0;right:0;padding:10px 12px 0;border:0;pointer-events:none}
+  #head h1{display:none}#head p{pointer-events:auto;display:inline-block;margin-top:6px;padding:2px 8px;background:#fffffff2;color:#241a26;border-radius:5px;font-size:13px}
+  #head .seg{margin:0;pointer-events:auto;box-shadow:0 1px 5px #0004}
+  #nav{position:absolute;z-index:6;bottom:0;left:0;right:0;height:112px;padding:10px 12px 6px;border:0;background:var(--bg)}
+  #nav .tabs{margin-top:4px}#nav .tabs button{border-bottom:0;border-top:3px solid transparent}
+  #nav .tabs button[aria-pressed=true]{border-top-color:var(--pri)}
+  #panel{position:absolute;z-index:5;left:0;right:0;bottom:var(--nav);border:0;border-radius:14px 14px 0 0;box-shadow:0 -2px 10px #0004;transition:height .2s;height:60px;overflow:hidden}
+  #panel[data-size=half]{height:46%}
+  #panel[data-size=full]{height:calc(100% - var(--nav) - 64px)}
+  #app.busy{--nav:0px}
+  #app.busy #panel[data-size=half]{height:56%}
+  #panel[data-size=auto]{height:auto;max-height:58%}
+  #panel.drag{transition:none}
+  #grab{display:flex;flex:none;align-items:center;justify-content:space-between;gap:10px;width:100%;height:60px;min-height:0;border:0;border-radius:0;padding:12px 16px 6px;position:relative;touch-action:none;text-align:left;background:var(--bg)}
+  #grab::before{content:"";position:absolute;top:7px;left:50%;width:44px;height:4px;margin-left:-22px;border-radius:2px;background:var(--edge)}
+  #panel[data-size=auto] #grab{display:none}
+  #body{padding:6px 16px 20px}#panel[data-size=auto] #body{padding-top:16px}
+  #panel[data-size=peek] #body,#panel[data-size=peek] #foot{visibility:hidden}
+  #foot{padding:10px 16px}
+  #key{left:12px;top:94px;bottom:auto;width:auto}#key[open]{width:222px;max-height:calc(100% - 94px - var(--nav) - 76px);overflow:auto}
+  #tools{bottom:calc(var(--nav) + var(--sheet) + 12px)}
+  .maplibregl-ctrl-bottom-left{bottom:calc(var(--nav) + var(--sheet) + 2px)!important;max-width:calc(100% - 66px)}
+  #banner{top:94px;font-size:14px}#app.hasbanner #key{top:172px}
+  #app.hasbanner #key[open]{max-height:calc(100% - 172px - var(--nav) - 76px)}
+  #toast{top:94px}
+  /* Give the whole map to the drawing step */
+  #app.drawing #bikes,#app.drawing #key,#app.drawing #banner{display:none}#app.drawing #toast{top:44px}
+  .acts button{flex:1 1 30%;padding:8px 6px;font-size:15px}
+  h2.dup{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .maplibregl-ctrl-attrib{font-size:11px;line-height:1.35}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="mapwrap">
+    <div id="map" role="region" aria-label="Map of paths and sections"></div>
+    <div id="banner" class="paper" role="status" hidden><p>CyclOSM tiles can’t load here, so this is the plain basemap.</p><button data-act="retry">Retry</button><button data-act="hidebanner">Hide</button></div>
+    <details id="key" class="paper"><summary>Map key</summary><div id="keybody"></div></details>
+    <div id="tools">
+      <button data-act="fit" aria-label="Show all sections"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8V3h5M14 3h5v5M19 14v5h-5M8 19H3v-5"/></svg></button>
+      <button data-act="zin" aria-label="Zoom in"><svg width="22" height="22" stroke="currentColor" stroke-width="2.4"><path d="M11 4v14M4 11h14"/></svg></button>
+      <button data-act="zout" aria-label="Zoom out"><svg width="22" height="22" stroke="currentColor" stroke-width="2.4"><path d="M4 11h14"/></svg></button>
+    </div>
+  </div>
+  <header id="head">
+    <h1>Trail catalogue</h1>
+    <div class="seg" id="bikes" role="group" aria-label="Bike"></div>
+    <p class="mute small" style="margin-top:8px">Synthetic demo data. Not for navigation.</p>
+  </header>
+  <nav id="nav" aria-label="Catalogue">
+    <button id="new" class="pri" data-act="new">New section</button>
+    <div class="tabs" id="tabs"></div>
+  </nav>
+  <section id="panel" data-size="peek" aria-label="Details">
+    <button id="grab" aria-label="Resize sheet"></button>
+    <div id="body"></div>
+    <div id="foot" hidden></div>
+  </section>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script>
+{
+/* ------------------------------------------------------------------ settings */
+const BBOX=[-1.92,53.19,-1.43,53.52];            // west, south, east, north: Edale, Bakewell, Sheffield, Langsett
+const SNAP_M=25, SNAP_PX=22;                     // snap within 25 m, or a fingertip if that is larger on screen
+const STORE='trail-catalogue-prototype-v1';
+const TILES=['a','b','c'].map(s=>`https://${s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png`);
+const CREDIT='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; <a href="https://www.cyclosm.org">CyclOSM</a>; Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>';
+
+const BIKES={road:'Road',gravel:'Gravel',mtb:'MTB'};
+const RATINGS={
+  good:{n:'Good',c:'#1557b8',w:5.5},
+  ok:{n:'OK',c:'#00806f',w:5.5,d:[3,1]},
+  poor:{n:'Poor',c:'#c65300',w:5.5,d:[1.1,.8]},
+  walk:{n:'Walk',c:'#b3126e',w:5.5,d:[0,1.6],cap:'round'},
+  na:{n:'Not assessed',c:'#5e5a60',w:2.6}};
+const ROW={
+  footpath:{n:'Footpath',c:'#a87900',d:[2,1.4]},
+  bridleway:{n:'Bridleway',c:'#2d6e33',d:[5,1.6]},
+  restricted:{n:'Restricted byway',c:'#75399a',d:[5,1.4,1,1.4]},
+  boat:{n:'BOAT',full:'Byway open to all traffic',c:'#a81e1e'}};
+const NOROW={n:'No recorded right of way',c:'#8c858d'};
+const SURF={asphalt:['Asphalt','#4a4a4a'],compacted:['Compacted','#8a6d3b'],gravel:['Gravel','#c08a2e'],ground:['Ground or dirt','#7b4a21'],grass:['Grass','#6a9a2d'],rock:['Rock','#7d8fa6'],paving_stones:['Paving stones','#3f93a8']};
+const COND=['dry','damp','wet','waterlogged','frozen','snow'];
+const GROUND=['tarmac','concrete','compacted gravel','loose gravel','dirt','sand','grass','mud'];
+const FEATURES=['loose stones','embedded rocks','large rocks or boulders','slabs or flags','roots','ruts','steps or drops','water or ford','drainage bars'];
+const GRADES=['Smooth','Easy, slightly uneven','Loose or rutted in places','Rough, needs line choice','Steep or rocky, skilled','Severe'];
+const AGES={0:'Any age',3:'Last 3 months',6:'Last 6 months',12:'Last 12 months'};
+
+/* ------------------------------------------------------------------ SYNTHETIC DATA
+   Everything in this block is made up. Path lines, names, surfaces and rights of way are
+   invented around real place names, and do not describe what exists on the ground. */
+const NODES={ED:[-1.8165,53.3655],BB:[-1.8395,53.3605],UB:[-1.856,53.3655],HT:[-1.7935,53.357],MN:[-1.817,53.347],CA:[-1.7765,53.343],
+  BT:[-1.782,53.3635],LH:[-1.7665,53.3672],OL:[-1.803,53.3685],JC:[-1.78,53.3765],HC:[-1.757,53.38],HO:[-1.743,53.348],TF:[-1.744,53.364],
+  WH:[-1.7211,53.3626],TH:[-1.711,53.356],YB:[-1.704,53.3625],BA:[-1.6905,53.35],SH:[-1.71,53.3385],BR:[-1.74,53.329],AB:[-1.715,53.323],
+  RU:[-1.85,53.3525],CD:[-1.785,53.333],S1:[-1.64,53.344],S2:[-1.648,53.356]};
+// id, name, from, to, OSM-style surface
+const PATHDEF=[['p1','Station Lane','ED','BB','asphalt'],['p2','Booth Lane','BB','UB','asphalt'],['p3','Weaver’s Climb','ED','HT','gravel'],
+  ['p4','Packman’s Gate','BB','RU','rock'],['p5','Long Rush track','RU','MN','ground'],['p6','West ridge path','MN','HT','paving_stones'],
+  ['p7','Middle ridge path','HT','BT','paving_stones'],['p8','East ridge path','BT','LH','ground'],['p9','Miller’s Drop','HT','CA','compacted'],
+  ['p10','Brookside path','CA','HO','grass'],['p11','Barn track','ED','OL','compacted'],['p12','Alder Clough track','OL','JC','gravel'],
+  ['p13','Moor Gate track','JC','HC','gravel'],['p14','Old Packway','HC','TF','rock'],['p15','Town End Lane','TF','HO','asphalt'],
+  ['p16','Sheepwalk path','LH','TF','grass'],['p17','Larch bank','TF','WH','ground'],['p18','South spur path','WH','TH','ground'],
+  ['p19','Reservoir descent','WH','YB','ground'],['p20','Quarry line','TH','YB','compacted'],['p21','Thorn Lane','TH','HO','asphalt'],
+  ['p22','Weir track','TH','BA','compacted'],['p23','Ford Lane','BA','SH','asphalt'],['p24','Mast track','SH','AB','gravel'],
+  ['p25','Moor Edge path','AB','BR','grass'],['p26','Works Lane','BR','HO','asphalt'],['p27','Narrow Dale','CA','CD','rock'],
+  ['p28','Lead Rake lane','CD','BR','compacted'],['p29','Edge track','S1','S2','gravel']];   // p29 is deliberately cut off, to show "no route"
+// path, type, and the share of the path it covers (0 to 1)
+const ROWDEF=[['p3','bridleway'],['p4','boat'],['p5','bridleway'],['p6','footpath'],['p7','footpath'],['p8','footpath'],['p9','bridleway'],['p10','footpath'],
+  ['p11','bridleway'],['p12','bridleway'],['p13','restricted'],['p14','boat'],['p16','footpath'],['p17','bridleway'],['p18','footpath'],
+  ['p19','bridleway',0,.45],['p19','footpath',.45,1],['p20','bridleway',0,.6],['p22','restricted'],['p24','boat'],['p25','bridleway'],['p27','bridleway'],['p28','restricted'],['p29','bridleway']];
+const A=(date,cond,road,gravel,mtb,ground,features,grade,dir,notes,ref)=>({date,cond,ratings:{road,gravel,mtb},ground,groundMain:ground[0]||'',features,featuresMain:features[0]||'',grade,dir,notes,ref});
+// name, points along paths as [path, share], assessments
+const SECDEF=[
+  ['Weaver’s Climb from Edale',[['p3',.04],['p3',.97]],[
+    A('2026-07-12','dry','na','good','good',['compacted gravel','loose gravel'],['loose stones'],2,'Better uphill','Firm all the way after a dry fortnight.','DEMO-041'),
+    A('2026-02-08','waterlogged','na','walk','poor',['mud','dirt'],['water or ford','ruts'],3,'','Running water on the track. Pushed most of it.','DEMO-017'),
+    A('2025-10-19','damp','na','ok','good',['compacted gravel','mud'],['loose stones'],2,'','Soft at the top gate only.','')]],
+  ['Packman’s Gate',[['p4',.03],['p4',.95]],[
+    A('2026-09-05','dry','walk','poor','good',['dirt','loose gravel'],['large rocks or boulders','steps or drops','drainage bars'],4,'Down only on the MTB','Big loose rock in the middle third.','DEMO-052'),
+    A('2025-12-14','wet','na','walk','ok',['mud','dirt'],['large rocks or boulders','water or ford'],4,'Down only','Greasy rock.','DEMO-009')]],
+  ['Alder Clough and Moor Gate',[['p12',.06],['p13',.94]],[
+    A('2026-11-15','wet','na','ok','good',['compacted gravel','mud'],['ruts','water or ford'],2,'','Ford was up but rideable.','DEMO-060'),
+    A('2026-05-23','dry','poor','good','good',['compacted gravel','loose gravel'],['ruts'],2,'Good both ways','Fast and dusty.','DEMO-033')]],
+  ['Ridge flags to the tor',[['p6',.35],['p7',.85]],[
+    A('2026-08-02','dry','walk','walk','walk',['concrete'],['slabs or flags','steps or drops'],1,'','Walked with the bike. Smooth, but it is a footpath and busy.','')]],
+  ['Quarry line to the bridge',[['p20',.02],['p20',.98]],[
+    A('2026-12-06','frozen','ok','good','good',['compacted gravel'],[],0,'','Frozen hard. Icy under the trees.','DEMO-063'),
+    A('2026-04-11','damp','ok','good','good',['compacted gravel'],['loose stones'],0,'Good both ways','','DEMO-026'),
+    A('2025-09-28','waterlogged','poor','ok','good',['compacted gravel','mud'],['water or ford'],1,'','Long puddles by the cutting.','')]],
+  ['Larch bank and reservoir descent',[['p17',.5],['p19',.88]],[
+    A('2026-06-20','dry','na','poor','ok',['dirt','grass'],['roots','embedded rocks'],3,'Down towards the reservoir','Lower half looks like footpath, so walk that part.','DEMO-037'),
+    A('2026-01-25','snow','na','walk','walk',['dirt'],['roots'],3,'','Drifted over near the top.','')]],
+  ['Mast track and moor edge',[['p24',.05],['p25',.62]],[
+    A('2026-03-08','waterlogged','na','walk','poor',['mud','grass'],['ruts','water or ford'],2,'','Grass part was a bog.','DEMO-021'),
+    A('2025-08-17','dry','poor','good','good',['loose gravel','grass'],['ruts'],2,'Better west to east','Lovely when dry.','DEMO-002')]],
+  ['Lead Rake lane',[['p28',.04],['p28',.96]],[
+    A('2025-06-15','dry','na','ok','good',['compacted gravel','loose gravel'],['loose stones'],1,'','','')]],
+  ['Thorn Lane',[['p21',.03],['p21',.96]],[
+    A('2026-10-04','damp','good','good','na',['tarmac'],[],0,'','Quiet lane, some gravel on the bends.','DEMO-056')]]];
+// Schematic basemap: rough shapes for orientation only
+const PLACES=[['Edale',-1.8165,53.371],['Castleton',-1.7765,53.3395],['Hope',-1.7415,53.3445],['Bamford',-1.684,53.3515],['Hathersage',-1.655,53.331],['Bradwell',-1.742,53.3255],
+  ['Bakewell',-1.675,53.213],['Sheffield',-1.47,53.381],['Langsett',-1.68,53.4985],['Stocksbridge',-1.59,53.482],['Eyam',-1.671,53.284,'minor'],['Tideswell',-1.773,53.28,'minor'],['Grindleford',-1.633,53.3,'minor'],['Ringinglow',-1.56,53.345,'minor'],
+  ['Kinder Scout',-1.872,53.386,'hill'],['Mam Tor',-1.8096,53.3515,'hill'],['Lose Hill',-1.7655,53.3695,'hill'],['Win Hill',-1.7225,53.3655,'hill'],['Stanage Edge',-1.632,53.35,'hill'],['Ladybower Reservoir',-1.7,53.379,'water']];
+const HILLS=[[-1.865,53.392,.045,.016],[-1.795,53.3555,.036,.0055],[-1.722,53.3655,.02,.007],[-1.628,53.352,.014,.026],[-1.72,53.317,.026,.009],[-1.765,53.445,.075,.034],[-1.82,53.322,.034,.011],[-1.6,53.42,.03,.022],[-1.69,53.296,.02,.007]];
+const RIVERS=[[[-1.872,53.37],[-1.85,53.363],[-1.826,53.3625],[-1.808,53.3645],[-1.79,53.3685],[-1.768,53.3735],[-1.752,53.369],[-1.747,53.357],[-1.738,53.3475],[-1.718,53.3455],[-1.7,53.3445],[-1.688,53.341]],
+  [[-1.704,53.366],[-1.6965,53.355],[-1.688,53.341],[-1.67,53.3285],[-1.647,53.317],[-1.638,53.301],[-1.622,53.285],[-1.612,53.264],[-1.607,53.236],[-1.6,53.2],[-1.6,53.18]],
+  [[-1.86,53.255],[-1.79,53.248],[-1.735,53.245],[-1.7,53.23],[-1.675,53.215],[-1.645,53.195],[-1.605,53.188]],
+  [[-1.75,53.505],[-1.68,53.495],[-1.6,53.483],[-1.545,53.455],[-1.5,53.41],[-1.468,53.385],[-1.42,53.415]]];
+const LAKE=[[-1.7045,53.3665],[-1.699,53.369],[-1.7,53.373],[-1.707,53.376],[-1.716,53.381],[-1.727,53.387],[-1.7315,53.3965],[-1.728,53.3965],[-1.721,53.3875],[-1.711,53.381],[-1.704,53.3775],[-1.692,53.375],[-1.689,53.373],[-1.697,53.3725],[-1.6975,53.368],[-1.702,53.3645]];
+
+/* ------------------------------------------------------------------ geometry */
+const KY=111320, KX=KY*Math.cos(53.36*Math.PI/180);
+const dist=(a,b)=>Math.hypot((a[0]-b[0])*KX,(a[1]-b[1])*KY);
+const lineLen=c=>c.reduce((s,p,i)=>i?s+dist(c[i-1],p):0,0);
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+function rng(seed){return()=>(seed=(seed*16807)%2147483647)/2147483647}
+function wander(a,b,seed){                       // bend a straight line into a believable path
+  const r=rng(seed*7919+13);let pts=[a,b];
+  for(let k=0,amp=.13;k<5;k++,amp*=.8){const out=[pts[0]];
+    for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i],d=dist(p,q)*amp*(r()*2-1),dx=(q[0]-p[0])*KX,dy=(q[1]-p[1])*KY,l=Math.hypot(dx,dy)||1,m=lerp(p,q,.5);
+      out.push([m[0]-dy/l*d/KX,m[1]+dx/l*d/KY],q)}pts=out}
+  return pts}
+const PATHS={};
+PATHDEF.forEach(([id,name,a,b,surface],i)=>{const c=wander(NODES[a],NODES[b],i+1),cum=[0];
+  for(let k=1;k<c.length;k++)cum.push(cum[k-1]+dist(c[k-1],c[k]));
+  PATHS[id]={id,name,a,b,surface,c,cum,len:cum.at(-1)}});
+function at(p,m){let i=1;while(i<p.cum.length-1&&p.cum[i]<m)i++;const s=p.cum[i]-p.cum[i-1]||1;return lerp(p.c[i-1],p.c[i],Math.max(0,Math.min(1,(m-p.cum[i-1])/s)))}
+function slice(p,from,to){const lo=Math.min(from,to),hi=Math.max(from,to),out=[at(p,lo)];
+  p.c.forEach((c,i)=>{if(p.cum[i]>lo&&p.cum[i]<hi)out.push(c)});out.push(at(p,hi));return from>to?out.reverse():out}
+const ROWS=ROWDEF.map(([path,type,f=0,t=1])=>{const p=PATHS[path];return{path,type,from:f*p.len,to:t*p.len,c:slice(p,f*p.len,t*p.len)}});
+function onLine(c,q){let best={d:Infinity,m:0},run=0;        // nearest place on a line, in metres
+  for(let i=1;i<c.length;i++){const a=c[i-1],b=c[i],dx=(b[0]-a[0])*KX,dy=(b[1]-a[1])*KY,l2=dx*dx+dy*dy,
+    t=l2?Math.max(0,Math.min(1,((q[0]-a[0])*KX*dx+(q[1]-a[1])*KY*dy)/l2)):0,d=dist(q,lerp(a,b,t)),l=Math.sqrt(l2);
+    if(d<best.d)best={d,m:run+t*l};run+=l}return best}
+function snap(q,radius){let best=null;
+  for(const p of Object.values(PATHS)){const h=onLine(p.c,q);if(h.d<=radius&&(!best||h.d<best.d))best={path:p.id,m:h.m,d:h.d}}
+  return best&&{path:best.path,m:best.m}}
+
+/* Shortest path between two snapped points (Dijkstra over the junctions) */
+function leg(A,B){const pa=PATHS[A.path],pb=PATHS[B.path],D={},prev={},todo=new Set(Object.keys(NODES));
+  for(const n of todo)D[n]=Infinity;
+  D[pa.a]=A.m;prev[pa.a]={path:pa.id,from:A.m,to:0};
+  if(pa.len-A.m<D[pa.b]){D[pa.b]=pa.len-A.m;prev[pa.b]={path:pa.id,from:A.m,to:pa.len}}
+  while(todo.size){let u=null;for(const n of todo)if(u===null||D[n]<D[u])u=n;todo.delete(u);if(D[u]===Infinity)break;
+    for(const p of Object.values(PATHS))if(p.a===u||p.b===u){const v=p.a===u?p.b:p.a,d=D[u]+p.len;
+      if(d<D[v]){D[v]=d;prev[v]={path:p.id,from:p.a===u?0:p.len,to:p.a===u?p.len:0,node:u}}}}
+  let best={d:Infinity};
+  if(pa===pb)best={d:Math.abs(A.m-B.m),legs:[{path:pa.id,from:A.m,to:B.m}]};
+  for(const[n,m0]of[[pb.a,0],[pb.b,pb.len]]){const d=D[n]+Math.abs(B.m-m0);
+    if(d<best.d){const legs=[{path:pb.id,from:m0,to:B.m}];let k=n;while(k){const e=prev[k];legs.unshift({path:e.path,from:e.from,to:e.to});k=e.node}best={d,legs}}}
+  return best.d<Infinity?best:null}
+function route(pts){let legs=[],len=0;for(let i=1;i<pts.length;i++){const l=leg(pts[i-1],pts[i]);if(!l)return null;legs.push(...l.legs);len+=l.d}
+  legs=legs.filter(l=>Math.abs(l.from-l.to)>.5);const c=[];for(const l of legs)for(const p of slice(PATHS[l.path],l.from,l.to))if(!c.length||dist(c.at(-1),p)>.05)c.push(p);
+  return{legs,len,c}}
+
+/* Legal status: exact for routed sections, sampled every 10 m for freehand ones */
+function legal(legs,c){const sum={},fp=[];
+  const add=(t,m)=>sum[t]=(sum[t]||0)+m;
+  if(legs){for(const l of legs){const lo=Math.min(l.from,l.to),hi=Math.max(l.from,l.to);let covered=0;
+      for(const r of ROWS)if(r.path===l.path){const a=Math.max(lo,r.from),b=Math.min(hi,r.to);if(b-a>1){add(r.type,b-a);covered+=b-a;if(r.type==='footpath')fp.push([b-a,at(PATHS[l.path],(a+b)/2)])}}
+      if(hi-lo-covered>1)add('none',hi-lo-covered)}}
+  else for(let i=1;i<c.length;i++){const d=dist(c[i-1],c[i]),n=Math.max(1,Math.round(d/10));
+      for(let k=0;k<n;k++){const q=lerp(c[i-1],c[i],(k+.5)/n);let b=null;for(const r of ROWS){const h=onLine(r.c,q).d;if(h<15&&(!b||h<b.h))b={h,t:r.type}}
+        add(b?b.t:'none',d/n);if(b?.t==='footpath')fp.push([d/n,q])}}
+  const flag=!fp.length?null:legs?fp.sort((a,b)=>b[0]-a[0])[0][1]:fp[fp.length>>1][1];
+  return{sum,flag}}
+function demoSections(){return SECDEF.map(([name,w,assessments],i)=>{const r=route(w.map(([p,f])=>({path:p,m:f*PATHS[p].len}))),g=legal(r.legs,r.c);
+  return{id:'s'+(i+1),name,c:r.c,len:r.len,kind:'route',legal:g.sum,flag:g.flag,assessments:structuredClone(assessments)}})}
+
+/* ------------------------------------------------------------------ state */
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const phone=()=>matchMedia('(max-width:599px)').matches;
+const UI0=()=>({bike:'gravel',cond:[],age:0,base:'cyclosm',row:{footpath:true,bridleway:true,restricted:true,boat:true},surface:false,mine:true});
+let S={sections:demoSections(),ui:UI0()}, view='sections', sel=null, draft=null, form=null, size='peek', tilesOK=null, map=null, ready=false, confirmReset=false;
+const newDraft=()=>({mode:'route',pts:[],strokes:[],arm:null,hand:'draw',undo:[]});
+function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s?.sections?.length)S={sections:s.sections,ui:{...UI0(),...s.ui}}}catch{}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch{}}
+
+const today=()=>{const d=new Date();return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const fdate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const flen=m=>m<995?Math.round(m/10)*10+' m':(m/1000).toFixed(m<9950?2:1)+' km';
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const sorted=s=>s.assessments.map((a,i)=>[a,i]).sort((x,y)=>y[0].date.localeCompare(x[0].date)||y[1]-x[1]).map(x=>x[0]);
+const filtering=()=>(S.ui.cond.length?1:0)+(+S.ui.age?1:0);
+function cutoff(){const d=new Date();const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()-S.ui.age);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+/* The verdict shown on the map: newest assessment that passes the filters and rated this bike */
+function verdict(s){const ui=S.ui,cut=+ui.age?cutoff():'',hit=sorted(s).filter(a=>(!ui.cond.length||ui.cond.includes(a.cond))&&a.date>=cut);
+  const a=hit.find(a=>a.ratings[ui.bike]!=='na');
+  return a?{r:a.ratings[ui.bike],a}:{r:'na',faded:!hit.length&&filtering()>0}}
+
+/* ------------------------------------------------------------------ small drawings */
+function swatch(o,cls='sw'){const w=o.w||3,d=o.d?o.d.map(x=>x*w).join(' '):'';return`<svg class="${cls}" viewBox="0 0 46 14" aria-hidden="true"><path d="M4 7H42" stroke="${o.c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''} stroke-linecap="${o.cap||'butt'}"/></svg>`}
+const FLAG=(s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1v14" stroke="currentColor" stroke-width="2"/><path d="M4 2h10l-3 3.5L14 9H4z" fill="currentColor"/></svg>`;
+const seg=(act,opts,cur,label)=>`<div class="seg" role="group" aria-label="${label}">${opts.map(([v,n])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${v===cur}">${n}</button>`).join('')}</div>`;
+function legalHTML(sum){const tot=Object.values(sum).reduce((a,b)=>a+b,0)||1,k=[...Object.keys(ROW),'none'].filter(t=>sum[t]);
+  const info=t=>ROW[t]||NOROW;
+  return`<div class="legal"><h3>Legal status</h3><div class="bar" aria-hidden="true">${k.map(t=>`<i style="width:${sum[t]/tot*100}%;background:${info(t).c}"></i>`).join('')}</div>
+  <ul>${k.map(t=>`<li>${swatch({...info(t),w:3})}<span>${info(t).full||info(t).n}</span><span>${flen(sum[t])}</span></li>`).join('')}</ul>
+  ${sum.footpath?`<div class="warnbox" role="note">${FLAG(20)}<p><b>${flen(sum.footpath)} of this is public footpath.</b> There is no right to cycle on it, so plan to walk that part or go another way.</p></div>`:''}</div>`}
+
+/* ------------------------------------------------------------------ panel */
+function render(focus){
+  const busy=['detail','draw','form'].includes(view);
+  $('app').classList.toggle('busy',busy);$('app').classList.toggle('drawing',view==='draw');
+  $('bikes').innerHTML=Object.entries(BIKES).map(([v,n])=>`<button data-act="bike" data-v="${v}" aria-pressed="${v===S.ui.bike}">${n}</button>`).join('');
+  $('tabs').innerHTML=[['sections','Sections'],['layers','Layers'],['filters','Filters'+(filtering()?` (${filtering()})`:'')]].map(([v,n])=>`<button data-act="tab" data-v="${v}" aria-pressed="${v===view}">${n}</button>`).join('');
+  const v={sections:vSections,layers:vLayers,filters:vFilters,detail:vDetail,draw:vDraw,form:vForm}[view]();
+  const top=$('body').scrollTop;
+  $('body').innerHTML=v.html;$('body').scrollTop=focus?0:top;
+  $('foot').hidden=!v.foot;$('foot').innerHTML=v.foot||'';
+  $('grab').innerHTML=`<b>${esc(v.title)}</b><span class="mute small">${esc(v.sub||'')}</span>`;
+  $('panel').dataset.size=view==='draw'?'auto':view==='form'?'full':size;
+  keyHTML();
+  if(focus){const h=$('body').querySelector('h2');if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})}}
+  paint()}
+function keyHTML(){$('keybody').innerHTML=`<div class="sub">My sections, ${BIKES[S.ui.bike]}</div><ul>${Object.values(RATINGS).map(r=>`<li>${swatch(r)}${r.n}</li>`).join('')}
+  <li><span class="sw" style="display:grid;place-items:center;color:#7a5600">${FLAG(14)}</span>Includes footpath</li></ul>
+  <div class="sub">Rights of way</div><ul>${Object.entries(ROW).filter(([k])=>S.ui.row[k]).map(([,r])=>`<li>${swatch({...r,w:2.6})}${r.n}</li>`).join('')||'<li>All switched off</li>'}</ul>
+  ${S.ui.surface?`<div class="sub">OSM surface</div><ul>${Object.values(SURF).map(([n,c])=>`<li>${swatch({c,w:7})}${n}</li>`).join('')}</ul>`:''}`}
+function vSections(){const n=S.sections.length;
+  const li=S.sections.map(s=>({s,v:verdict(s),last:sorted(s)[0].date})).sort((a,b)=>(a.v.faded?1:0)-(b.v.faded?1:0)||b.last.localeCompare(a.last)).map(({s,v})=>
+    `<li><button data-act="open" data-v="${s.id}" ${v.faded?'style="opacity:.62"':''}><span class="chip">${swatch(RATINGS[v.r])}</span><b>${esc(s.name)}</b><span class="small">${flen(s.len)}</span>
+     <span class="small mute">${v.faded?'No assessment matches the filters':v.a?`${RATINGS[v.r].n}, ${v.a.cond}, ${fdate(v.a.date)}`:`Not assessed for ${BIKES[S.ui.bike]}`}</span>${s.legal.footpath?`<span class="fp">${FLAG(13)}Footpath</span>`:'<span></span>'}</button></li>`).join('');
+  return{title:'My sections',sub:`${n} for ${BIKES[S.ui.bike]}${filtering()?', filtered':''}`,html:`<h2 class="dup">My sections</h2><p class="mute">Latest verdict for ${BIKES[S.ui.bike]}${filtering()?', with filters on':''}.</p><ul class="list">${li}</ul>
+  <div id="demo">${confirmReset?`<p><b>Reset to the original demo data?</b> Sections and assessments you added will go.</p><div class="acts"><button data-act="keep">Keep mine</button><button class="pri" data-act="doreset">Reset</button></div>`:`<button data-act="reset">Reset demo data</button>`}</div>`}}
+const row=(act,v,on,label,sw='')=>`<label class="row"><input type="checkbox" id="${act}-${v}" data-chg="${act}" data-v="${v}" ${on?'checked':''}><span>${label}</span>${sw}</label>`;
+function vLayers(){const u=S.ui;return{title:'Layers',html:`<h2 class="dup">Layers</h2><div class="sect" style="margin-top:14px"><h3 style="margin-bottom:8px">Basemap</h3>${seg('base',[['cyclosm','CyclOSM'],['plain','Plain']],u.base,'Basemap')}
+  <p class="small mute" style="margin-top:6px">${u.base==='cyclosm'&&tilesOK===false?'CyclOSM can’t load here, so the plain map is showing.':'The plain map is a rough schematic for orientation.'}</p></div>
+  <div class="sect"><h3>Rights of way</h3>${Object.entries(ROW).map(([k,r])=>row('row',k,u.row[k],r.full?`${r.full} (BOAT)`:r.n,swatch({...r,w:3}))).join('')}</div>
+  <div class="sect"><h3>Other overlays</h3>${row('ov','mine',u.mine,'My sections')}${row('ov','surface',u.surface,'OSM surface')}</div>`}}
+function vFilters(){const u=S.ui,m=S.sections.filter(s=>!verdict(s).faded).length;return{title:'Filters',sub:filtering()?`${m} of ${S.sections.length} match`:'None on',html:`<h2 class="dup">Filters</h2><p class="mute" style="margin:4px 0 16px">The map shows the latest verdict that matches. Sections with no match fade.</p>
+  <fieldset><legend>Conditions when recorded</legend><div class="opts">${COND.map(c=>`<label><input type="checkbox" id="fc-${c}" data-chg="fcond" data-v="${c}" ${u.cond.includes(c)?'checked':''}><span>${cap(c)}</span></label>`).join('')}</div></fieldset>
+  <fieldset><legend>Assessment age</legend><div class="opts">${Object.entries(AGES).map(([k,n])=>`<label><input type="radio" name="age" id="fa-${k}" data-chg="fage" data-v="${k}" ${+u.age===+k?'checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>
+  <p style="margin-bottom:12px"><b>${m} of ${S.sections.length}</b> sections match.</p><button data-act="clearf" ${filtering()?'':'disabled'}>Clear filters</button>`}}
+function vDetail(){const s=S.sections.find(x=>x.id===sel);if(!s){view='sections';return vSections()}
+  const v=verdict(s),h=sorted(s);
+  const tags=(l,m)=>l.length?l.map(t=>t===m&&l.length>1?`<b>${esc(t)}</b> (main)`:esc(t)).join(', '):'';
+  return{title:s.name,sub:flen(s.len),html:`<button class="link" data-act="back">Back to sections</button><h2 class="dup">${esc(s.name)}</h2>
+  <p style="margin-top:4px"><b>${v.faded?'No assessment matches the filters':v.a?`${RATINGS[v.r].n} for ${BIKES[S.ui.bike]}`:`Not assessed for ${BIKES[S.ui.bike]}`}</b>, ${flen(s.len)}${s.kind==='free'?', drawn freehand':''}</p>
+  ${legalHTML(s.legal)}<h3>History</h3><ol class="hist">${h.map(a=>`<li><div class="top"><span>${fdate(a.date)}</span><span>${cap(a.cond)}</span></div>
+   <div class="trio">${Object.entries(BIKES).map(([b,n])=>`<div><span class="chip">${swatch(RATINGS[a.ratings[b]])}</span>${n}<b>${RATINGS[a.ratings[b]].n}</b></div>`).join('')}</div>
+   ${v.a===a?`<span class="used">Shown on the map for ${BIKES[S.ui.bike]}</span>`:''}
+   ${a.ground.length?`<p>Ground: ${tags(a.ground,a.groundMain)}</p>`:''}${a.features.length?`<p>Features: ${tags(a.features,a.featuresMain)}</p>`:''}
+   ${a.grade!==null&&a.grade!==''?`<p>Technical grade ${a.grade}: ${GRADES[a.grade].toLowerCase()}</p>`:''}${a.dir?`<p>Direction: ${esc(a.dir)}</p>`:''}${a.notes?`<p>${esc(a.notes)}</p>`:''}${a.ref?`<p class="small mute">Activity ${esc(a.ref)}</p>`:''}</li>`).join('')}</ol>`,
+  foot:`<button class="pri" data-act="addass">Add assessment</button>`}}
+
+/* ---- drawing */
+function result(){if(!draft)return null;if(draft.mode==='free'){const c=draft.strokes.flat();return c.length>1?{c,len:lineLen(c),legs:null}:null}
+  return draft.pts.length>1?route(draft.pts):null}
+function vDraw(){const d=draft,r=result(),n=d.pts.length,free=d.mode==='free';
+  const say=free?(d.hand==='move'?'Move the map, then switch back to Draw.':r?'Draw again to carry on from the end.':'Drag on the map to draw the section.')
+    :d.arm==='via'?'Tap the path the route should go through.':d.arm==='start'?'Tap the new start point.':d.arm==='end'?'Tap the new end point.'
+    :n===0?'Tap the start point on a path.':n===1?'Now tap the end point.':!r?'Those points aren’t joined by any path here. Move one, or draw freehand.':'Drag a point to adjust the route.';
+  const fp=r?legal(r.legs,r.c).sum.footpath:0;
+  return{title:'New section',html:`<h2 style="font-size:20px">${say}</h2>${r?`<p style="margin-top:8px"><span class="big">${flen(r.len)}</span>${fp?` <span class="fp" style="margin-left:8px">${FLAG(13)}${flen(fp)} on footpath</span>`:''}</p>`:''}
+  <div style="margin-top:12px">${seg('mode',[['route','Follow paths'],['free','Freehand']],d.mode,'Drawing mode')}</div>
+  <div class="acts">${free?`<button data-act="hand" data-v="${d.hand==='draw'?'move':'draw'}">${d.hand==='draw'?'Move map':'Draw'}</button>`
+    :n>1?`<button data-act="arm" data-v="start" aria-pressed="${d.arm==='start'}">Move start</button><button data-act="arm" data-v="end" aria-pressed="${d.arm==='end'}">Move end</button><button data-act="arm" data-v="via" aria-pressed="${d.arm==='via'}">Add via point</button>`:''}</div>
+  ${!free&&n>2?`<div class="vias">${d.pts.slice(1,-1).map((_,i)=>`<button data-act="rmvia" data-v="${i+1}">Remove via ${i+1}</button>`).join('')}</div>`:''}`,
+  foot:`<button data-act="cancel">Cancel</button><button data-act="undo" ${d.undo.length?'':'disabled'}>Undo</button><button class="pri" data-act="torate" ${r&&r.len>=20?'':'disabled'}>Rate it</button>`}}
+
+/* ---- rating form */
+const newForm=mode=>({mode,name:'',date:today(),cond:'',ratings:{road:'na',gravel:'na',mtb:'na'},ground:[],groundMain:'',features:[],featuresMain:'',grade:'',dir:'',notes:'',ref:'',err:{}});
+const radios=(name,opts,cur)=>`<div class="opts">${opts.map(([v,n,t])=>`<label${t?` title="${t}"`:''}><input type="radio" name="${name}" id="${name}-${String(v).replace(/\W/g,'')}" value="${v}" data-chg="f" data-k="${name}" ${String(cur)===String(v)?'checked':''}><span>${n}</span></label>`).join('')}</div>`;
+const multi=(k,all,label)=>`<fieldset><legend>${label}</legend><div class="opts">${all.map((t,i)=>`<label><input type="checkbox" id="${k}-${i}" data-chg="tag" data-k="${k}" value="${t}" ${form[k].includes(t)?'checked':''}><span>${cap(t)}</span></label>`).join('')}</div>
+  ${form[k].length>1?`<div class="main"><span class="lab">Which is the main one?</span>${radios(k+'Main',form[k].map(t=>[t,cap(t)]),form[k+'Main'])}</div>`:''}</fieldset>`;
+function vForm(){const f=form,s=f.mode==='add'?S.sections.find(x=>x.id===sel):null,r=s?null:result(),sum=s?s.legal:legal(r.legs,r.c).sum;
+  const e=k=>f.err[k]?`<p class="err" id="err-${k}">${f.err[k]}</p>`:'';
+  const text=(k,l,ph)=>`<fieldset><label class="lab" for="f-${k}">${l}</label><input type="text" id="f-${k}" data-in="${k}" value="${esc(f[k])}" placeholder="${ph}" maxlength="120" autocomplete="off"></fieldset>`;
+  return{title:s?'Add assessment':'Rate this section',sub:flen(s?s.len:r.len),html:`<button class="link" data-act="formback">${s?'Back to section':'Back to the route'}</button>
+  <h2 ${s?'':'class="dup"'}>${s?esc(s.name):'Rate this section'}</h2><p class="mute">${s?'New dated assessment. The line stays as it is.':flen(r.len)+' selected.'}</p>${legalHTML(sum)}
+  ${s?'':`<fieldset><label class="lab" for="f-name">Name</label><input type="text" id="f-name" data-in="name" value="${esc(f.name)}" maxlength="80" autocomplete="off">${e('name')}</fieldset>`}
+  <fieldset><label class="lab" for="f-date">Date observed</label><input type="date" id="f-date" data-in="date" value="${esc(f.date)}" max="${today()}">${e('date')}</fieldset>
+  <fieldset><legend>Conditions</legend>${radios('cond',COND.map(c=>[c,cap(c)]),f.cond)}${e('cond')}</fieldset>
+  <fieldset><legend>Rating for each bike</legend><div class="rate">${Object.entries(BIKES).map(([b,n])=>`<div><span class="small">${n}</span>${seg('rate-'+b,Object.entries(RATINGS).map(([k,r])=>[k,r.n]),f.ratings[b],n+' rating')}</div>`).join('')}</div>${e('ratings')}</fieldset>
+  ${multi('ground',GROUND,'Ground')}${multi('features',FEATURES,'Features')}
+  <fieldset><legend>Technical grade</legend>${radios('grade',GRADES.map((_,i)=>[i,i]),f.grade)}<p class="small mute" style="margin-top:6px">${f.grade===''?'0 is smooth, 5 is severe.':`${f.grade}: ${GRADES[f.grade]}`}</p></fieldset>
+  ${text('dir','Direction note','Such as: better uphill')}
+  <fieldset><label class="lab" for="f-notes">Notes</label><textarea id="f-notes" data-in="notes" maxlength="1000">${esc(f.notes)}</textarea></fieldset>
+  ${text('ref','Activity reference','Such as: DEMO-070')}`,
+  foot:`<button data-act="formback">Back</button><button class="pri" data-act="saveform">Save</button>`}}
+function saveForm(){const f=form,e=f.err={};
+  if(f.mode==='new'&&!f.name.trim())e.name='Give the section a name.';
+  if(!f.date)e.date='Enter the date you saw it.';else if(f.date>today())e.date='The date can’t be in the future.';
+  if(!f.cond)e.cond='Choose the conditions.';
+  if(Object.values(f.ratings).every(r=>r==='na'))e.ratings='Rate it for at least one bike.';
+  const first=Object.keys(e)[0];
+  if(first){render();$('err-'+first)?.scrollIntoView({block:'center'});toast('Some answers are missing.');return}
+  const a={date:f.date,cond:f.cond,ratings:{...f.ratings},ground:[...f.ground],groundMain:f.groundMain,features:[...f.features],featuresMain:f.featuresMain,grade:f.grade===''?null:+f.grade,dir:f.dir.trim(),notes:f.notes.trim(),ref:f.ref.trim()};
+  if(f.mode==='new'){const r=result(),g=legal(r.legs,r.c);sel='u'+Date.now();S.sections.push({id:sel,name:f.name.trim(),c:r.c,len:r.len,kind:draft.mode==='free'?'free':'route',legal:g.sum,flag:g.flag,assessments:[a]});endDraft()}
+  else S.sections.find(x=>x.id===sel).assessments.push(a);
+  form=null;save();view='detail';size='half';render(true);focusSection();toast(f.mode==='new'?'Section saved.':'Assessment added.')}
+
+/* ------------------------------------------------------------------ actions */
+let toastT;function toast(msg,label,fn){const t=$('toast');t.innerHTML=`<span style="flex:1;padding:6px 8px 6px 0">${esc(msg)}</span>${label?`<button>${esc(label)}</button>`:''}`;t.hidden=false;
+  if(label)t.querySelector('button').onclick=()=>{t.hidden=true;fn()};clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,label?7000:3800)}
+const remember=()=>{draft.undo.push(JSON.stringify([draft.pts,draft.strokes]));if(draft.undo.length>40)draft.undo.shift()};
+function endDraft(){draft=null;setHand();}
+function setHand(){if(!map)return;const f=draft&&draft.mode==='free'&&draft.hand==='draw'&&view==='draw';map.dragPan[f?'disable':'enable']();map.getCanvas().style.cursor=draft&&view==='draw'?'crosshair':''}
+function resize(to){const h={peek:60,half:innerHeight*.46,full:innerHeight*.46},d=h[to]-h[size];size=to;if(phone()&&map&&ready&&d)map.panBy([0,d/2],{duration:200})}
+const ACT={
+  bike(v){S.ui.bike=v;save();render()},
+  tab(v){if(phone())resize(view===v&&size!=='peek'?'peek':size==='peek'?'half':size);view=v;confirmReset=false;render(true)},
+  open(v){sel=v;view='detail';size='half';render(true);focusSection()},
+  back(){view='sections';sel=null;size=phone()?'half':size;render(true)},
+  new(){if(!map){toast('The map has to load before you can select a section.');return}sel=null;draft=newDraft();view='draw';render(true);setHand();
+    if(map.getZoom()<13)toast('Zoom in for finer control over where you tap.')},
+  mode(v){draft.mode=v;draft.arm=null;render();setHand()},
+  hand(v){draft.hand=v;render();setHand()},
+  arm(v){draft.arm=draft.arm===v?null:v;render()},
+  undo(){[draft.pts,draft.strokes]=JSON.parse(draft.undo.pop());draft.arm=null;render()},
+  rmvia(v){remember();draft.pts.splice(+v,1);render()},
+  cancel(){const old=draft,oldForm=form,some=old.pts.length||old.strokes.length;view='sections';size='peek';form=null;endDraft();render(true);
+    if(some)toast('Selection discarded.','Undo',()=>{draft=old;form=oldForm;view='draw';render(true);setHand()})},
+  torate(){form=form?.mode==='new'?form:newForm('new');view='form';render(true);setHand()},
+  addass(){form=newForm('add');view='form';render(true)},
+  formback(){if(form.mode==='new')view='draw';else{form=null;view='detail';size='half'}render(true);setHand()},
+  saveform:saveForm,
+  base(v){S.ui.base=v;save();if(v==='cyclosm'&&!tilesOK)probe();applyBase();render()},
+  retry(){probe()},
+  hidebanner(){$('banner').hidden=true;$('app').classList.remove('hasbanner')},
+  clearf(){S.ui.cond=[];S.ui.age=0;save();render()},
+  reset(){confirmReset=true;render()},keep(){confirmReset=false;render()},
+  doreset(){confirmReset=false;try{localStorage.removeItem(STORE)}catch{}S={sections:demoSections(),ui:UI0()};if(!tilesOK)probe();applyBase();render(true);fitAll();toast('Demo data reset.')},
+  fit(){fitAll()},zin(){map?.zoomIn()},zout(){map?.zoomOut()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,key=`[data-act="${a}"]`+(b.dataset.v?`[data-v="${b.dataset.v}"]`:'');
+  const had=document.activeElement===b;
+  if(a.startsWith('rate-')){form.ratings[a.slice(5)]=b.dataset.v;delete form.err.ratings;render()}else ACT[a](b.dataset.v);
+  if(had&&!b.isConnected&&document.activeElement===document.body)document.querySelector(key)?.focus({preventScroll:true})});
+document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg,v=t.dataset.v;if(!c)return;
+  if(c==='row')S.ui.row[v]=t.checked;
+  if(c==='ov')S.ui[v]=t.checked;
+  if(c==='fcond')S.ui.cond=t.checked?[...S.ui.cond,v]:S.ui.cond.filter(x=>x!==v);
+  if(c==='fage')S.ui.age=+v;
+  if(c==='f'){form[t.dataset.k]=t.value;delete form.err[t.dataset.k]}
+  if(c==='tag'){const k=t.dataset.k;form[k]=t.checked?[...form[k],t.value]:form[k].filter(x=>x!==t.value);if(!form[k].includes(form[k+'Main']))form[k+'Main']=form[k][0]||''}
+  if(!['f','tag'].includes(c))save();
+  const id=t.id;render();$(id)?.focus({preventScroll:true})});
+document.addEventListener('input',e=>{const k=e.target.dataset.in;if(k&&form)form[k]=e.target.value});
+
+/* Phone sheet: drag the handle, or tap it to step through the heights */
+{const g=$('grab'),p=$('panel');let y0=null,h0,moved;
+ g.addEventListener('pointerdown',e=>{y0=e.clientY;h0=p.offsetHeight;moved=false;g.setPointerCapture(e.pointerId)});
+ g.addEventListener('pointermove',e=>{if(y0===null)return;const d=y0-e.clientY;if(Math.abs(d)>6)moved=true;if(moved){p.classList.add('drag');p.style.height=Math.max(60,Math.min(innerHeight-70,h0+d))+'px'}});
+ const up=()=>{if(y0===null)return;y0=null;if(moved&&view!=='form'){const f=p.offsetHeight/innerHeight;resize(f<.22?'peek':f<.62?'half':'full')}p.classList.remove('drag');p.style.height='';if(moved)render()};
+ g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+ g.addEventListener('click',()=>{if(moved){moved=false;return}if(view==='form')return;resize({peek:'half',half:'full',full:'peek'}[size]);render()});
+ const ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--sheet',(phone()?Math.min(p.offsetHeight,innerHeight*.6):0)+'px'));ro.observe(p)}
+const wide=matchMedia('(min-width:900px)');wide.addEventListener('change',e=>$('key').open=e.matches);
+matchMedia('(max-width:599px)').addEventListener('change',()=>render());
+
+/* ------------------------------------------------------------------ map */
+const fc=f=>({type:'FeatureCollection',features:f}), ln=(c,p={})=>({type:'Feature',properties:p,geometry:{type:'LineString',coordinates:c}}), pt=(c,p={})=>({type:'Feature',properties:p,geometry:{type:'Point',coordinates:c}});
+const blob=([x,y,rx,ry],k,seed)=>{const r=rng(seed*331+7),a=r()*6,b=r()*6,o=[];for(let i=0;i<=48;i++){const t=i/48*2*Math.PI,w=k*(1+.16*Math.sin(3*t+a)+.09*Math.sin(5*t+b));o.push([x+rx*w*Math.cos(t),y+ry*w*Math.sin(t)])}return{type:'Feature',properties:{k},geometry:{type:'Polygon',coordinates:[o]}}};
+function padding(){if(!phone())return{top:60,bottom:60,left:60,right:70};const a=$('app'),nav=a.classList.contains('busy')?0:112,ph=view==='form'?0:Math.min($('panel').offsetHeight||60,innerHeight*.58);
+  const want={peek:60,half:innerHeight*(nav?.46:.56),full:innerHeight*.5}[view==='draw'?'':size]||ph;return{top:110,bottom:nav+want+30,left:36,right:64}}
+function fitCoords(c,max=14.5){if(!map||!c.length)return;const xs=c.map(p=>p[0]),ys=c.map(p=>p[1]);map.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:padding(),maxZoom:max,duration:500})}
+const fitAll=()=>fitCoords(S.sections.flatMap(s=>s.c));
+function focusSection(){const s=S.sections.find(x=>x.id===sel);if(s)fitCoords(s.c)}
+
+let pins=[];
+function pin(c,label,cls,onMove){const el=document.createElement('div');el.className='pin '+cls;el.innerHTML=`<b>${label}</b>`;
+  const m=new maplibregl.Marker({element:el,draggable:!!onMove}).setLngLat(c).addTo(map);if(onMove)m.on('dragend',()=>{const q=m.getLngLat();onMove([q.lng,q.lat])});pins.push(m)}
+function paint(){if(!ready)return;const u=S.ui;
+  map.getSource('sections').setData(fc(S.sections.map(s=>{const v=verdict(s);return ln(s.c,{id:s.id,r:v.r,o:v.faded?.28:1})})));
+  map.getSource('flags').setData(fc(S.sections.filter(s=>s.flag).map(s=>pt(s.flag,{id:s.id,o:verdict(s).faded?.4:1}))));
+  const vis=(id,on)=>map.setLayoutProperty(id,'visibility',on?'visible':'none');
+  for(const k in ROW)vis('row-'+k,u.row[k]);
+  vis('surface',u.surface);
+  const show=u.mine&&view!=='draw'&&!(view==='form'&&form?.mode==='new');
+  for(const id of['sec-case','sec-hit','flags',...Object.keys(RATINGS).map(k=>'sec-'+k)])vis(id,show);
+  map.setFilter('sec-sel',['==',['get','id'],sel||'']);
+  const r=result();map.getSource('draft').setData(fc(r?[ln(r.c)]:[]));
+  pins.forEach(p=>p.remove());pins=[];
+  if(draft&&draft.mode==='route'){const n=draft.pts.length;draft.pts.forEach((p,i)=>{const via=i>0&&i<n-1;
+      pin(at(PATHS[p.path],p.m),i===0?'A':via?i:'B',via?'via':'',view==='draw'?q=>{const h=snap(q,radius(q));if(!h){noSnap();paint();return}remember();draft.pts[i]=h;render()}:null)})}
+  else if(r){pin(r.c[0],'A','still');pin(r.c.at(-1),'B','still')}
+  if(sel&&!draft){const s=S.sections.find(x=>x.id===sel);if(s){pin(s.c[0],'A','still');pin(s.c.at(-1),'B','still')}}}
+const radius=q=>{const p=map.project(q),w=map.unproject([p.x+SNAP_PX,p.y]);return Math.max(SNAP_M,dist(q,[w.lng,w.lat]))};
+const noSnap=()=>toast('No path close enough there.','Draw freehand',()=>{if(draft)ACT.mode('free')});
+function tap(q){const d=draft;if(d.mode==='free')return;const n=d.pts.length;
+  if(n>1&&!d.arm){toast('Drag A or B to move it, or use the buttons.');return}
+  const h=snap(q,radius(q));if(!h){noSnap();return}
+  remember();
+  if(n<2)d.pts.push(h);else if(d.arm==='start')d.pts[0]=h;else if(d.arm==='end')d.pts[n-1]=h;
+  else{let best=null;for(let i=1;i<n;i++){const t=[...d.pts.slice(0,i),h,...d.pts.slice(i)],r=route(t);if(r&&(!best||r.len<best.len))best={len:r.len,t}}
+    if(!best){d.undo.pop();toast('That path isn’t joined to this route.');return}d.pts=best.t}
+  d.arm=null;render()}
+
+function applyBase(){if(!ready)return;const want=S.ui.base==='cyclosm',on=want&&tilesOK===true;
+  map.setLayoutProperty('cyclosm','visibility',on?'visible':'none');$('mapwrap').classList.toggle('tiles',on);
+  const b=want&&tilesOK===false;$('banner').hidden=!b;$('app').classList.toggle('hasbanner',b)}
+async function probe(){                          // ask for one tile first, so a blocked host never leaves a blank map
+  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000),r=await fetch(TILES[0].replace('{z}/{x}/{y}','12/2027/1327'),{signal:c.signal});clearTimeout(t);tilesOK=r.ok}catch{tilesOK=false}
+  if(tilesOK)tileErr=0;applyBase();if(view==='layers')render()}
+let tileErr=0;
+function startMap(){
+  if(!window.maplibregl)throw Error('no library');
+  const box=[[BBOX[0],BBOX[1]],[BBOX[2],BBOX[3]]];
+  map=new maplibregl.Map({container:'map',attributionControl:false,bounds:[[-1.862,53.318],[-1.68,53.386]],minZoom:9,maxZoom:18,maxBounds:[[BBOX[0]-.25,BBOX[1]-.15],[BBOX[2]+.25,BBOX[3]+.15]],dragRotate:false,pitchWithRotate:false,
+    style:{version:8,sources:{
+      hills:{type:'geojson',data:fc(HILLS.flatMap((h,i)=>[1.15,.8,.45].map(k=>blob(h,k,i+1))))},
+      rivers:{type:'geojson',data:fc(RIVERS.map(c=>ln(c)))},lake:{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[...LAKE,LAKE[0]]]}}},
+      area:{type:'geojson',data:ln([[BBOX[0],BBOX[1]],[BBOX[2],BBOX[1]],[BBOX[2],BBOX[3]],[BBOX[0],BBOX[3]],[BBOX[0],BBOX[1]]])},
+      cyclosm:{type:'raster',tiles:TILES,tileSize:256,maxzoom:19,bounds:[BBOX[0]-.25,BBOX[1]-.15,BBOX[2]+.25,BBOX[3]+.15]},
+      paths:{type:'geojson',data:fc(Object.values(PATHS).map(p=>ln(p.c,{surface:p.surface})))},
+      rows:{type:'geojson',data:fc(ROWS.map(r=>ln(r.c,{type:r.type})))},
+      sections:{type:'geojson',data:fc([])},flags:{type:'geojson',data:fc([])},draft:{type:'geojson',data:fc([])}},
+    layers:[{id:'bg',type:'background',paint:{'background-color':'#f3f1e8'}},
+      {id:'hills',type:'fill',source:'hills',paint:{'fill-color':'#b99a63','fill-opacity':.15}},
+      {id:'rivers',type:'line',source:'rivers',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#8dbbd6','line-width':['interpolate',['linear'],['zoom'],9,1.5,15,6]}},
+      {id:'lake',type:'fill',source:'lake',paint:{'fill-color':'#a9cfe4'}},
+      {id:'cyclosm',type:'raster',source:'cyclosm',layout:{visibility:'none'},paint:{'raster-opacity':.8}},
+      {id:'area',type:'line',source:'area',paint:{'line-color':'#8b7b8c','line-width':1.5,'line-dasharray':[4,3]}},
+      {id:'surface',type:'line',source:'paths',layout:{'line-join':'round','line-cap':'round',visibility:'none'},paint:{'line-width':11,'line-opacity':.6,'line-color':['match',['get','surface'],...Object.entries(SURF).flatMap(([k,v])=>[k,v[1]]),'#999']}},
+      {id:'paths-case',type:'line',source:'paths',layout:{'line-join':'round'},paint:{'line-color':'#fff','line-width':4}},
+      {id:'paths',type:'line',source:'paths',layout:{'line-join':'round'},paint:{'line-color':'#6f6870','line-width':1.6}},
+      // Rights of way sit just beside the path, so they stay visible next to a section
+      ...Object.entries(ROW).map(([k,r])=>({id:'row-'+k,type:'line',source:'rows',filter:['==',['get','type'],k],layout:{'line-join':'round'},paint:{'line-color':r.c,'line-width':2.6,'line-offset':['interpolate',['linear'],['zoom'],10,2.5,13,6],...(r.d?{'line-dasharray':r.d}:{})}})),
+      {id:'sec-sel',type:'line',source:'sections',filter:['==',['get','id'],''],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffd83d','line-width':17}},
+      {id:'sec-case',type:'line',source:'sections',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#fff','line-width':9,'line-opacity':['get','o']}},
+      ...Object.entries(RATINGS).map(([k,r])=>({id:'sec-'+k,type:'line',source:'sections',filter:['==',['get','r'],k],layout:{'line-join':'round','line-cap':r.cap||'butt'},paint:{'line-color':r.c,'line-width':r.w,'line-opacity':['get','o'],...(r.d?{'line-dasharray':r.d}:{})}})),
+      {id:'sec-hit',type:'line',source:'sections',paint:{'line-color':'#000','line-opacity':0,'line-width':26}},
+      {id:'draft-case',type:'line',source:'draft',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffd83d','line-width':13}},
+      {id:'draft',type:'line',source:'draft',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#111','line-width':4.5}}]}});
+  map.touchZoomRotate.disableRotation();
+  map.addControl(new maplibregl.AttributionControl({customAttribution:CREDIT}),'bottom-left');
+  // On a phone the full credit shows for 6 seconds, then folds into its (i) button
+  if(phone())setTimeout(()=>{const a=$('map').querySelector('.maplibregl-ctrl-attrib');if(phone()&&a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open')}},6000);
+  map.on('error',e=>{if(e.sourceId==='cyclosm'&&tilesOK&&++tileErr>=6){tilesOK=false;applyBase()}});
+  for(const[n,x,y,k='']of PLACES){const el=document.createElement('div');el.className='place '+k;el.textContent=n;new maplibregl.Marker({element:el}).setLngLat([x,y]).addTo(map)}
+  const far=()=>$('mapwrap').classList.toggle('far',map.getZoom()<11.3);map.on('zoom',far);far();
+  map.on('load',()=>{
+    const c=document.createElement('canvas');c.width=c.height=56;const g=c.getContext('2d');g.scale(2,2);
+    g.beginPath();g.arc(14,14,12.5,0,7);g.fillStyle='#ffe27a';g.fill();g.lineWidth=2;g.strokeStyle='#241a26';g.stroke();
+    g.fillStyle='#241a26';g.fillRect(9,7,2,15);g.beginPath();g.moveTo(11,7.5);g.lineTo(20,7.5);g.lineTo(17.4,11);g.lineTo(20,14.5);g.lineTo(11,14.5);g.fill();
+    map.addImage('flag',g.getImageData(0,0,56,56),{pixelRatio:2});
+    map.addLayer({id:'flags',type:'symbol',source:'flags',layout:{'icon-image':'flag','icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'icon-opacity':['get','o']}},'sec-hit');
+    ready=true;applyBase();render();setHand();if(!draft)fitAll()});
+  map.on('click',e=>{const q=[e.lngLat.lng,e.lngLat.lat];if(view==='draw')return tap(q);if(view==='form'||!S.ui.mine||!ready)return;
+    const near=map.queryRenderedFeatures(e.point,{layers:['sec-hit','flags']}).map(f=>S.sections.find(s=>s.id===f.properties.id)).filter(Boolean).sort((a,b)=>onLine(a.c,q).d-onLine(b.c,q).d)[0];
+    if(near)ACT.open(near.id)});
+  /* freehand strokes, mouse or one finger */
+  let stroke=null,lastPx;
+  const drawing=()=>draft&&view==='draw'&&draft.mode==='free'&&draft.hand==='draw';
+  const begin=e=>{if(!drawing()||e.points?.length>1){stroke=null;return}stroke=[[e.lngLat.lng,e.lngLat.lat]];lastPx=e.point};
+  const move=e=>{if(!stroke)return;if(e.points?.length>1){stroke=null;paint();return}if(e.point.dist(lastPx)<4)return;lastPx=e.point;stroke.push([e.lngLat.lng,e.lngLat.lat]);map.getSource('draft').setData(fc([ln([...draft.strokes.flat(),...stroke])]))};
+  const end=()=>{if(!stroke)return;const s=stroke;stroke=null;if(s.length<2){paint();return}remember();draft.strokes.push(s);render()};
+  map.on('mousedown',begin);map.on('mousemove',move);window.addEventListener('mouseup',end);
+  map.on('touchstart',begin);map.on('touchmove',move);map.on('touchend',end);map.on('touchcancel',()=>{stroke=null;paint()});
+  window.trailDemo={map,PATHS,at};               // handy in the console
+  probe()}
+
+/* ------------------------------------------------------------------ start */
+function start(d){load();
+  if(d?.view){({view,sel,draft,form,size}=d);if(d.sections)S.sections=d.sections}
+  $('key').open=wide.matches;render();
+  try{startMap()}catch(err){map=null;$('map').innerHTML='<p style="padding:110px 24px;color:#241a26;max-width:44ch">The map can’t start in this browser. You can still browse sections and add assessments.</p>'}}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({view,sel,draft,form,size,sections:S.sections}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
