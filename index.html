@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Trail catalogue prototype</title>
-<meta name="claude:search" content="A clickable prototype of a private trail catalogue: a map of local paths where a rider records a dated verdict on each section for road, gravel and mountain bikes. You select a section by tapping two points, rate it, read its history, and switch bikes, filters and map layers. Map with a side panel on desktop and a bottom sheet on phones. All data is synthetic.">
+<meta name="claude:search" content="A clickable prototype of a private trail catalogue: a map of local paths where a rider records a dated verdict on each section for road, gravel and mountain bikes, and for trail running. You select a section by tapping two points, rate it, read its history, and switch activities, filters and map layers. Map with a side panel on desktop and a bottom sheet on phones. All data is synthetic.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
@@ -48,7 +48,7 @@ button.link{border:0;background:none;padding:8px 4px;color:var(--pri);text-decor
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--pri);color:var(--on)}
 .seg button:focus-visible{outline-offset:-4px;outline-color:currentColor}
-#head .seg{margin-top:12px}
+#head .seg{margin-top:12px}#head .seg button{flex:1 1 auto}
 #nav .tabs{display:flex;gap:4px;margin-top:8px}
 #nav .tabs button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 2px;color:var(--mute)}
 #nav .tabs button[aria-pressed=true]{border-bottom-color:var(--pri);color:var(--ink)}
@@ -103,7 +103,8 @@ legend,.lab{font-weight:700;padding:0;margin:0 0 6px;display:block}
 input[type=text],input[type=date],textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);font-size:16px}
 textarea{min-height:84px;resize:vertical}
 .rate{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-.rate .seg button{font-size:14px;padding:6px 2px;line-height:1.15}
+.rate .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
+.rate .seg button{font-size:15px;padding:6px 2px;line-height:1.15}.rate .seg button+button{border-left:0}
 .warnbox{background:var(--warn);color:var(--warn-ink);border-radius:8px;padding:11px 13px;margin:12px 0;display:flex;gap:10px}
 .warnbox svg{flex:none;margin-top:2px}
 .err{color:light-dark(#a3123a,#ff9db4);font-weight:600;margin-top:6px}
@@ -115,8 +116,8 @@ textarea{min-height:84px;resize:vertical}
 .hist{list-style:none;margin:10px 0 0;padding:0}
 .hist>li{border-top:1px solid var(--line);padding:14px 0}
 .hist .top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0}
-.trio div{font-size:14px;line-height:1.25}.trio .chip{margin-bottom:4px;justify-items:start}
+.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:9px 0}
+.trio div{font-size:14px;line-height:1.25;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:center}.trio .chip{grid-row:1/3}
 .trio b{display:block}
 .used{display:inline-block;background:var(--soft);border-radius:5px;padding:3px 8px;font-size:14px;margin-bottom:4px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -181,7 +182,7 @@ textarea{min-height:84px;resize:vertical}
   </div>
   <header id="head">
     <h1>Trail catalogue</h1>
-    <div class="seg" id="bikes" role="group" aria-label="Bike"></div>
+    <div class="seg" id="bikes" role="group" aria-label="Activity"></div>
     <p class="mute small" style="margin-top:8px">Synthetic demo data. Not for navigation.</p>
   </header>
   <nav id="nav" aria-label="Catalogue">
@@ -205,12 +206,14 @@ const STORE='trail-catalogue-prototype-v1';
 const TILES=['a','b','c'].map(s=>`https://${s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png`);
 const CREDIT='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; <a href="https://www.cyclosm.org">CyclOSM</a>; Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>';
 
-const BIKES={road:'Road',gravel:'Gravel',mtb:'MTB'};
+const ACTIVITIES={road:'Road',gravel:'Gravel',mtb:'MTB',run:'Trail running'};   // the activities a section is rated for; the first three are bikes
+const onFoot=()=>S.ui.bike==='run', inText=()=>onFoot()?'trail running':ACTIVITIES[S.ui.bike];
 const RATINGS={
   good:{n:'Good',c:'#1557b8',w:5.5},
   ok:{n:'OK',c:'#00806f',w:5.5,d:[3,1]},
   poor:{n:'Poor',c:'#c65300',w:5.5,d:[1.1,.8]},
   walk:{n:'Walk',c:'#b3126e',w:5.5,d:[0,1.6],cap:'round'},
+  unfeasible:{n:'Unfeasible',c:'#111',w:2,x:true},      // can't and shouldn't be done, whatever the conditions
   na:{n:'Not assessed',c:'#5e5a60',w:2.6}};
 const ROW={
   footpath:{n:'Footpath',c:'#a87900',d:[2,1.4]},
@@ -247,35 +250,35 @@ const PATHDEF=[['p1','Station Lane','ED','BB','asphalt'],['p2','Booth Lane','BB'
 const ROWDEF=[['p3','bridleway'],['p4','boat'],['p5','bridleway'],['p6','footpath'],['p7','footpath'],['p8','footpath'],['p9','bridleway'],['p10','footpath'],
   ['p11','bridleway'],['p12','bridleway'],['p13','restricted'],['p14','boat'],['p16','footpath'],['p17','bridleway'],['p18','footpath'],
   ['p19','bridleway',0,.45],['p19','footpath',.45,1],['p20','bridleway',0,.6],['p22','restricted'],['p24','boat'],['p25','bridleway'],['p27','bridleway'],['p28','restricted'],['p29','bridleway']];
-const A=(date,cond,road,gravel,mtb,ground,features,grade,dir,notes,ref)=>({date,cond,ratings:{road,gravel,mtb},ground,groundMain:ground[0]||'',features,featuresMain:features[0]||'',grade,dir,notes,ref});
+const A=(date,cond,road,gravel,mtb,run,ground,features,grade,dir,notes,ref)=>({date,cond,ratings:{road,gravel,mtb,run},ground,groundMain:ground[0]||'',features,featuresMain:features[0]||'',grade,dir,notes,ref});
 // name, points along paths as [path, share], assessments
 const SECDEF=[
   ['Weaver’s Climb from Edale',[['p3',.04],['p3',.97]],[
-    A('2026-07-12','dry','na','good','good',['compacted gravel','loose gravel'],['loose stones'],2,'Better uphill','Firm all the way after a dry fortnight.','DEMO-041'),
-    A('2026-02-08','waterlogged','na','walk','poor',['mud','dirt'],['water or ford','ruts'],3,'','Running water on the track. Pushed most of it.','DEMO-017'),
-    A('2025-10-19','damp','na','ok','good',['compacted gravel','mud'],['loose stones'],2,'','Soft at the top gate only.','')]],
+    A('2026-07-12','dry','unfeasible','good','good','good',['compacted gravel','loose gravel'],['loose stones'],2,'Better uphill','Firm all the way after a dry fortnight.','DEMO-041'),
+    A('2026-02-08','waterlogged','unfeasible','walk','poor','ok',['mud','dirt'],['water or ford','ruts'],3,'','Running water on the track. Pushed most of it.','DEMO-017'),
+    A('2025-10-19','damp','na','ok','good','good',['compacted gravel','mud'],['loose stones'],2,'','Soft at the top gate only.','')]],
   ['Packman’s Gate',[['p4',.03],['p4',.95]],[
-    A('2026-09-05','dry','walk','poor','good',['dirt','loose gravel'],['large rocks or boulders','steps or drops','drainage bars'],4,'Down only on the MTB','Big loose rock in the middle third.','DEMO-052'),
-    A('2025-12-14','wet','na','walk','ok',['mud','dirt'],['large rocks or boulders','water or ford'],4,'Down only','Greasy rock.','DEMO-009')]],
+    A('2026-09-05','dry','unfeasible','unfeasible','good','ok',['dirt','loose gravel'],['large rocks or boulders','steps or drops','drainage bars'],4,'Down only on the MTB','Big loose rock in the middle third. No place for a road or gravel bike.','DEMO-052'),
+    A('2025-12-14','wet','unfeasible','unfeasible','ok','poor',['mud','dirt'],['large rocks or boulders','water or ford'],4,'Down only','Greasy rock.','DEMO-009')]],
   ['Alder Clough and Moor Gate',[['p12',.06],['p13',.94]],[
-    A('2026-11-15','wet','na','ok','good',['compacted gravel','mud'],['ruts','water or ford'],2,'','Ford was up but rideable.','DEMO-060'),
-    A('2026-05-23','dry','poor','good','good',['compacted gravel','loose gravel'],['ruts'],2,'Good both ways','Fast and dusty.','DEMO-033')]],
+    A('2026-11-15','wet','na','ok','good','good',['compacted gravel','mud'],['ruts','water or ford'],2,'','Ford was up but rideable.','DEMO-060'),
+    A('2026-05-23','dry','poor','good','good','good',['compacted gravel','loose gravel'],['ruts'],2,'Good both ways','Fast and dusty.','DEMO-033')]],
   ['Ridge flags to the tor',[['p6',.35],['p7',.85]],[
-    A('2026-08-02','dry','walk','walk','walk',['concrete'],['slabs or flags','steps or drops'],1,'','Walked with the bike. Smooth, but it is a footpath and busy.','')]],
+    A('2026-08-02','dry','walk','walk','walk','good',['concrete'],['slabs or flags','steps or drops'],1,'','Walked with the bike. Smooth, but it is a footpath and busy.','')]],
   ['Quarry line to the bridge',[['p20',.02],['p20',.98]],[
-    A('2026-12-06','frozen','ok','good','good',['compacted gravel'],[],0,'','Frozen hard. Icy under the trees.','DEMO-063'),
-    A('2026-04-11','damp','ok','good','good',['compacted gravel'],['loose stones'],0,'Good both ways','','DEMO-026'),
-    A('2025-09-28','waterlogged','poor','ok','good',['compacted gravel','mud'],['water or ford'],1,'','Long puddles by the cutting.','')]],
+    A('2026-12-06','frozen','ok','good','good','good',['compacted gravel'],[],0,'','Frozen hard. Icy under the trees.','DEMO-063'),
+    A('2026-04-11','damp','ok','good','good','good',['compacted gravel'],['loose stones'],0,'Good both ways','','DEMO-026'),
+    A('2025-09-28','waterlogged','poor','ok','good','ok',['compacted gravel','mud'],['water or ford'],1,'','Long puddles by the cutting.','')]],
   ['Larch bank and reservoir descent',[['p17',.5],['p19',.88]],[
-    A('2026-06-20','dry','na','poor','ok',['dirt','grass'],['roots','embedded rocks'],3,'Down towards the reservoir','Lower half looks like footpath, so walk that part.','DEMO-037'),
-    A('2026-01-25','snow','na','walk','walk',['dirt'],['roots'],3,'','Drifted over near the top.','')]],
+    A('2026-06-20','dry','unfeasible','poor','ok','good',['dirt','grass'],['roots','embedded rocks'],3,'Down towards the reservoir','Lower half looks like footpath, so walk that part.','DEMO-037'),
+    A('2026-01-25','snow','na','walk','walk','poor',['dirt'],['roots'],3,'','Drifted over near the top.','')]],
   ['Mast track and moor edge',[['p24',.05],['p25',.62]],[
-    A('2026-03-08','waterlogged','na','walk','poor',['mud','grass'],['ruts','water or ford'],2,'','Grass part was a bog.','DEMO-021'),
-    A('2025-08-17','dry','poor','good','good',['loose gravel','grass'],['ruts'],2,'Better west to east','Lovely when dry.','DEMO-002')]],
+    A('2026-03-08','waterlogged','na','walk','poor','walk',['mud','grass'],['ruts','water or ford'],2,'','Grass part was a bog.','DEMO-021'),
+    A('2025-08-17','dry','poor','good','good','good',['loose gravel','grass'],['ruts'],2,'Better west to east','Lovely when dry.','DEMO-002')]],
   ['Lead Rake lane',[['p28',.04],['p28',.96]],[
-    A('2025-06-15','dry','na','ok','good',['compacted gravel','loose gravel'],['loose stones'],1,'','','')]],
+    A('2025-06-15','dry','na','ok','good','na',['compacted gravel','loose gravel'],['loose stones'],1,'','','')]],
   ['Thorn Lane',[['p21',.03],['p21',.96]],[
-    A('2026-10-04','damp','good','good','na',['tarmac'],[],0,'','Quiet lane, some gravel on the bends.','DEMO-056')]]];
+    A('2026-10-04','damp','good','good','na','ok',['tarmac'],[],0,'','Quiet lane, some gravel on the bends.','DEMO-056')]]];
 // Schematic basemap: rough shapes for orientation only
 const PLACES=[['Edale',-1.8165,53.371],['Castleton',-1.7765,53.3395],['Hope',-1.7415,53.3445],['Bamford',-1.684,53.3515],['Hathersage',-1.655,53.331],['Bradwell',-1.742,53.3255],
   ['Bakewell',-1.675,53.213],['Sheffield',-1.47,53.381],['Langsett',-1.68,53.4985],['Stocksbridge',-1.59,53.482],['Eyam',-1.671,53.284,'minor'],['Tideswell',-1.773,53.28,'minor'],['Grindleford',-1.633,53.3,'minor'],['Ringinglow',-1.56,53.345,'minor'],
@@ -352,7 +355,9 @@ const phone=()=>matchMedia('(max-width:599px)').matches;
 const UI0=()=>({bike:'gravel',cond:[],age:0,base:'cyclosm',row:{footpath:true,bridleway:true,restricted:true,boat:true},surface:false,mine:true});
 let S={sections:demoSections(),ui:UI0()}, view='sections', sel=null, draft=null, form=null, size='peek', tilesOK=null, map=null, ready=false, confirmReset=false;
 const newDraft=()=>({mode:'route',pts:[],strokes:[],arm:null,hand:'draw',undo:[]});
-function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s?.sections?.length)S={sections:s.sections,ui:{...UI0(),...s.ui}}}catch{}}
+function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s?.sections?.length)S={sections:s.sections,ui:{...UI0(),...s.ui}}}catch{}
+  const demo=demoSections();   // anything saved before trail running was added: take the demo rating, or mark it not assessed
+  for(const s of S.sections)for(const a of s.assessments)if(!a.ratings.run){const d=demo.find(x=>x.id===s.id)?.assessments.find(x=>x.date===a.date&&x.cond===a.cond&&x.notes===a.notes);a.ratings=d?{...d.ratings}:{...a.ratings,run:'na'}}}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch{}}
 
 const today=()=>{const d=new Date();return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
@@ -368,20 +373,20 @@ function verdict(s){const ui=S.ui,cut=+ui.age?cutoff():'',hit=sorted(s).filter(a
   return a?{r:a.ratings[ui.bike],a}:{r:'na',faded:!hit.length&&filtering()>0}}
 
 /* ------------------------------------------------------------------ small drawings */
-function swatch(o,cls='sw'){const w=o.w||3,d=o.d?o.d.map(x=>x*w).join(' '):'';return`<svg class="${cls}" viewBox="0 0 46 14" aria-hidden="true"><path d="M4 7H42" stroke="${o.c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''} stroke-linecap="${o.cap||'butt'}"/></svg>`}
+function swatch(o,cls='sw'){const w=o.w||3,d=o.d?o.d.map(x=>x*w).join(' '):'';return`<svg class="${cls}" viewBox="0 0 46 14" aria-hidden="true"><path d="M4 7H42" stroke="${o.c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''} stroke-linecap="${o.cap||'butt'}"/>${o.x?[11,23,35].map(x=>`<path d="M${x-4} 3l8 8m0-8l-8 8" stroke="${o.c}" stroke-width="2.4"/>`).join(''):''}</svg>`}
 const FLAG=(s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1v14" stroke="currentColor" stroke-width="2"/><path d="M4 2h10l-3 3.5L14 9H4z" fill="currentColor"/></svg>`;
 const seg=(act,opts,cur,label)=>`<div class="seg" role="group" aria-label="${label}">${opts.map(([v,n])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${v===cur}">${n}</button>`).join('')}</div>`;
-function legalHTML(sum){const tot=Object.values(sum).reduce((a,b)=>a+b,0)||1,k=[...Object.keys(ROW),'none'].filter(t=>sum[t]);
+function legalHTML(sum,foot=false){const tot=Object.values(sum).reduce((a,b)=>a+b,0)||1,k=[...Object.keys(ROW),'none'].filter(t=>sum[t]);
   const info=t=>ROW[t]||NOROW;
   return`<div class="legal"><h3>Legal status</h3><div class="bar" aria-hidden="true">${k.map(t=>`<i style="width:${sum[t]/tot*100}%;background:${info(t).c}"></i>`).join('')}</div>
   <ul>${k.map(t=>`<li>${swatch({...info(t),w:3})}<span>${info(t).full||info(t).n}</span><span>${flen(sum[t])}</span></li>`).join('')}</ul>
-  ${sum.footpath?`<div class="warnbox" role="note">${FLAG(20)}<p><b>${flen(sum.footpath)} of this is public footpath.</b> There is no right to cycle on it, so plan to walk that part or go another way.</p></div>`:''}</div>`}
+  ${sum.footpath&&foot?`<p class="mute" style="margin-top:8px">You can run on all of the footpath. Cycling on it isn’t a right.</p>`:sum.footpath?`<div class="warnbox" role="note">${FLAG(20)}<p><b>${flen(sum.footpath)} of this is public footpath.</b> There is no right to cycle on it, so plan to walk that part or go another way. Running on it is fine.</p></div>`:''}</div>`}
 
 /* ------------------------------------------------------------------ panel */
 function render(focus){
   const busy=['detail','draw','form'].includes(view);
   $('app').classList.toggle('busy',busy);$('app').classList.toggle('drawing',view==='draw');
-  $('bikes').innerHTML=Object.entries(BIKES).map(([v,n])=>`<button data-act="bike" data-v="${v}" aria-pressed="${v===S.ui.bike}">${n}</button>`).join('');
+  $('bikes').innerHTML=Object.entries(ACTIVITIES).map(([v,n])=>`<button data-act="bike" data-v="${v}" aria-pressed="${v===S.ui.bike}">${n}</button>`).join('');
   $('tabs').innerHTML=[['sections','Sections'],['layers','Layers'],['filters','Filters'+(filtering()?` (${filtering()})`:'')]].map(([v,n])=>`<button data-act="tab" data-v="${v}" aria-pressed="${v===view}">${n}</button>`).join('');
   const v={sections:vSections,layers:vLayers,filters:vFilters,detail:vDetail,draw:vDraw,form:vForm}[view]();
   const top=$('body').scrollTop;
@@ -392,15 +397,14 @@ function render(focus){
   keyHTML();
   if(focus){const h=$('body').querySelector('h2');if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})}}
   paint()}
-function keyHTML(){$('keybody').innerHTML=`<div class="sub">My sections, ${BIKES[S.ui.bike]}</div><ul>${Object.values(RATINGS).map(r=>`<li>${swatch(r)}${r.n}</li>`).join('')}
-  <li><span class="sw" style="display:grid;place-items:center;color:#7a5600">${FLAG(14)}</span>Includes footpath</li></ul>
+function keyHTML(){$('keybody').innerHTML=`<div class="sub">My sections: ${ACTIVITIES[S.ui.bike]}</div><ul>${Object.values(RATINGS).map(r=>`<li>${swatch(r)}${r.n}</li>`).join('')}${onFoot()?'':`<li><span class="sw" style="display:grid;place-items:center;color:#7a5600">${FLAG(14)}</span>Includes footpath, no right to cycle</li>`}</ul>
   <div class="sub">Rights of way</div><ul>${Object.entries(ROW).filter(([k])=>S.ui.row[k]).map(([,r])=>`<li>${swatch({...r,w:2.6})}${r.n}</li>`).join('')||'<li>All switched off</li>'}</ul>
   ${S.ui.surface?`<div class="sub">OSM surface</div><ul>${Object.values(SURF).map(([n,c])=>`<li>${swatch({c,w:7})}${n}</li>`).join('')}</ul>`:''}`}
 function vSections(){const n=S.sections.length;
   const li=S.sections.map(s=>({s,v:verdict(s),last:sorted(s)[0].date})).sort((a,b)=>(a.v.faded?1:0)-(b.v.faded?1:0)||b.last.localeCompare(a.last)).map(({s,v})=>
     `<li><button data-act="open" data-v="${s.id}" ${v.faded?'style="opacity:.62"':''}><span class="chip">${swatch(RATINGS[v.r])}</span><b>${esc(s.name)}</b><span class="small">${flen(s.len)}</span>
-     <span class="small mute">${v.faded?'No assessment matches the filters':v.a?`${RATINGS[v.r].n}, ${v.a.cond}, ${fdate(v.a.date)}`:`Not assessed for ${BIKES[S.ui.bike]}`}</span>${s.legal.footpath?`<span class="fp">${FLAG(13)}Footpath</span>`:'<span></span>'}</button></li>`).join('');
-  return{title:'My sections',sub:`${n} for ${BIKES[S.ui.bike]}${filtering()?', filtered':''}`,html:`<h2 class="dup">My sections</h2><p class="mute">Latest verdict for ${BIKES[S.ui.bike]}${filtering()?', with filters on':''}.</p><ul class="list">${li}</ul>
+     <span class="small mute">${v.faded?'No assessment matches the filters':v.a?`${RATINGS[v.r].n}, ${v.a.cond}, ${fdate(v.a.date)}`:`Not assessed for ${inText()}`}</span>${s.legal.footpath&&!onFoot()?`<span class="fp">${FLAG(13)}Footpath</span>`:'<span></span>'}</button></li>`).join('');
+  return{title:'My sections',sub:`${n} for ${inText()}${filtering()?', filtered':''}`,html:`<h2 class="dup">My sections</h2><p class="mute">Latest verdict for ${inText()}${filtering()?', with filters on':''}.</p><ul class="list">${li}</ul>
   <div id="demo">${confirmReset?`<p><b>Reset to the original demo data?</b> Sections and assessments you added will go.</p><div class="acts"><button data-act="keep">Keep mine</button><button class="pri" data-act="doreset">Reset</button></div>`:`<button data-act="reset">Reset demo data</button>`}</div>`}}
 const row=(act,v,on,label,sw='')=>`<label class="row"><input type="checkbox" id="${act}-${v}" data-chg="${act}" data-v="${v}" ${on?'checked':''}><span>${label}</span>${sw}</label>`;
 function vLayers(){const u=S.ui;return{title:'Layers',html:`<h2 class="dup">Layers</h2><div class="sect" style="margin-top:14px"><h3 style="margin-bottom:8px">Basemap</h3>${seg('base',[['cyclosm','CyclOSM'],['plain','Plain']],u.base,'Basemap')}
@@ -415,10 +419,10 @@ function vDetail(){const s=S.sections.find(x=>x.id===sel);if(!s){view='sections'
   const v=verdict(s),h=sorted(s);
   const tags=(l,m)=>l.length?l.map(t=>t===m&&l.length>1?`<b>${esc(t)}</b> (main)`:esc(t)).join(', '):'';
   return{title:s.name,sub:flen(s.len),html:`<button class="link" data-act="back">Back to sections</button><h2 class="dup">${esc(s.name)}</h2>
-  <p style="margin-top:4px"><b>${v.faded?'No assessment matches the filters':v.a?`${RATINGS[v.r].n} for ${BIKES[S.ui.bike]}`:`Not assessed for ${BIKES[S.ui.bike]}`}</b>, ${flen(s.len)}${s.kind==='free'?', drawn freehand':''}</p>
-  ${legalHTML(s.legal)}<h3>History</h3><ol class="hist">${h.map(a=>`<li><div class="top"><span>${fdate(a.date)}</span><span>${cap(a.cond)}</span></div>
-   <div class="trio">${Object.entries(BIKES).map(([b,n])=>`<div><span class="chip">${swatch(RATINGS[a.ratings[b]])}</span>${n}<b>${RATINGS[a.ratings[b]].n}</b></div>`).join('')}</div>
-   ${v.a===a?`<span class="used">Shown on the map for ${BIKES[S.ui.bike]}</span>`:''}
+  <p style="margin-top:4px"><b>${v.faded?'No assessment matches the filters':v.a?`${RATINGS[v.r].n} for ${inText()}`:`Not assessed for ${inText()}`}</b>, ${flen(s.len)}${s.kind==='free'?', drawn freehand':''}</p>
+  ${legalHTML(s.legal,onFoot())}<h3>History</h3><ol class="hist">${h.map(a=>`<li><div class="top"><span>${fdate(a.date)}</span><span>${cap(a.cond)}</span></div>
+   <div class="trio">${Object.entries(ACTIVITIES).map(([b,n])=>`<div><span class="chip">${swatch(RATINGS[a.ratings[b]])}</span><span>${n}</span><b>${RATINGS[a.ratings[b]].n}</b></div>`).join('')}</div>
+   ${v.a===a?`<span class="used">Shown on the map for ${inText()}</span>`:''}
    ${a.ground.length?`<p>Ground: ${tags(a.ground,a.groundMain)}</p>`:''}${a.features.length?`<p>Features: ${tags(a.features,a.featuresMain)}</p>`:''}
    ${a.grade!==null&&a.grade!==''?`<p>Technical grade ${a.grade}: ${GRADES[a.grade].toLowerCase()}</p>`:''}${a.dir?`<p>Direction: ${esc(a.dir)}</p>`:''}${a.notes?`<p>${esc(a.notes)}</p>`:''}${a.ref?`<p class="small mute">Activity ${esc(a.ref)}</p>`:''}</li>`).join('')}</ol>`,
   foot:`<button class="pri" data-act="addass">Add assessment</button>`}}
@@ -439,7 +443,7 @@ function vDraw(){const d=draft,r=result(),n=d.pts.length,free=d.mode==='free';
   foot:`<button data-act="cancel">Cancel</button><button data-act="undo" ${d.undo.length?'':'disabled'}>Undo</button><button class="pri" data-act="torate" ${r&&r.len>=20?'':'disabled'}>Rate it</button>`}}
 
 /* ---- rating form */
-const newForm=mode=>({mode,name:'',date:today(),cond:'',ratings:{road:'na',gravel:'na',mtb:'na'},ground:[],groundMain:'',features:[],featuresMain:'',grade:'',dir:'',notes:'',ref:'',err:{}});
+const newForm=mode=>({mode,name:'',date:today(),cond:'',ratings:Object.fromEntries(Object.keys(ACTIVITIES).map(k=>[k,'na'])),ground:[],groundMain:'',features:[],featuresMain:'',grade:'',dir:'',notes:'',ref:'',err:{}});
 const radios=(name,opts,cur)=>`<div class="opts">${opts.map(([v,n,t])=>`<label${t?` title="${t}"`:''}><input type="radio" name="${name}" id="${name}-${String(v).replace(/\W/g,'')}" value="${v}" data-chg="f" data-k="${name}" ${String(cur)===String(v)?'checked':''}><span>${n}</span></label>`).join('')}</div>`;
 const multi=(k,all,label)=>`<fieldset><legend>${label}</legend><div class="opts">${all.map((t,i)=>`<label><input type="checkbox" id="${k}-${i}" data-chg="tag" data-k="${k}" value="${t}" ${form[k].includes(t)?'checked':''}><span>${cap(t)}</span></label>`).join('')}</div>
   ${form[k].length>1?`<div class="main"><span class="lab">Which is the main one?</span>${radios(k+'Main',form[k].map(t=>[t,cap(t)]),form[k+'Main'])}</div>`:''}</fieldset>`;
@@ -451,7 +455,7 @@ function vForm(){const f=form,s=f.mode==='add'?S.sections.find(x=>x.id===sel):nu
   ${s?'':`<fieldset><label class="lab" for="f-name">Name</label><input type="text" id="f-name" data-in="name" value="${esc(f.name)}" maxlength="80" autocomplete="off">${e('name')}</fieldset>`}
   <fieldset><label class="lab" for="f-date">Date observed</label><input type="date" id="f-date" data-in="date" value="${esc(f.date)}" max="${today()}">${e('date')}</fieldset>
   <fieldset><legend>Conditions</legend>${radios('cond',COND.map(c=>[c,cap(c)]),f.cond)}${e('cond')}</fieldset>
-  <fieldset><legend>Rating for each bike</legend><div class="rate">${Object.entries(BIKES).map(([b,n])=>`<div><span class="small">${n}</span>${seg('rate-'+b,Object.entries(RATINGS).map(([k,r])=>[k,r.n]),f.ratings[b],n+' rating')}</div>`).join('')}</div>${e('ratings')}</fieldset>
+  <fieldset><legend>Rating for each activity</legend><div class="rate">${Object.entries(ACTIVITIES).map(([b,n])=>`<div><span class="small">${n}</span>${seg('rate-'+b,Object.entries(RATINGS).map(([k,r])=>[k,r.n]),f.ratings[b],n+' rating')}</div>`).join('')}</div>${e('ratings')}</fieldset>
   ${multi('ground',GROUND,'Ground')}${multi('features',FEATURES,'Features')}
   <fieldset><legend>Technical grade</legend>${radios('grade',GRADES.map((_,i)=>[i,i]),f.grade)}<p class="small mute" style="margin-top:6px">${f.grade===''?'0 is smooth, 5 is severe.':`${f.grade}: ${GRADES[f.grade]}`}</p></fieldset>
   ${text('dir','Direction note','Such as: better uphill')}
@@ -462,7 +466,7 @@ function saveForm(){const f=form,e=f.err={};
   if(f.mode==='new'&&!f.name.trim())e.name='Give the section a name.';
   if(!f.date)e.date='Enter the date you saw it.';else if(f.date>today())e.date='The date can’t be in the future.';
   if(!f.cond)e.cond='Choose the conditions.';
-  if(Object.values(f.ratings).every(r=>r==='na'))e.ratings='Rate it for at least one bike.';
+  if(Object.values(f.ratings).every(r=>r==='na'))e.ratings='Rate it for at least one activity.';
   const first=Object.keys(e)[0];
   if(first){render();$('err-'+first)?.scrollIntoView({block:'center'});toast('Some answers are missing.');return}
   const a={date:f.date,cond:f.cond,ratings:{...f.ratings},ground:[...f.ground],groundMain:f.groundMain,features:[...f.features],featuresMain:f.featuresMain,grade:f.grade===''?null:+f.grade,dir:f.dir.trim(),notes:f.notes.trim(),ref:f.ref.trim()};
@@ -542,12 +546,12 @@ function pin(c,label,cls,onMove){const el=document.createElement('div');el.class
   const m=new maplibregl.Marker({element:el,draggable:!!onMove}).setLngLat(c).addTo(map);if(onMove)m.on('dragend',()=>{const q=m.getLngLat();onMove([q.lng,q.lat])});pins.push(m)}
 function paint(){if(!ready)return;const u=S.ui;
   map.getSource('sections').setData(fc(S.sections.map(s=>{const v=verdict(s);return ln(s.c,{id:s.id,r:v.r,o:sel&&s.id!==sel?.2:v.faded?.28:1})})));
-  map.getSource('flags').setData(fc(S.sections.filter(s=>s.flag).map(s=>pt(s.flag,{id:s.id,o:sel&&s.id!==sel?.3:verdict(s).faded?.4:1}))));
+  map.getSource('flags').setData(fc(S.sections.filter(s=>s.flag&&!onFoot()).map(s=>pt(s.flag,{id:s.id,o:sel&&s.id!==sel?.3:verdict(s).faded?.4:1}))));
   const vis=(id,on)=>map.setLayoutProperty(id,'visibility',on?'visible':'none');
   for(const k in ROW)vis('row-'+k,u.row[k]);
   vis('surface',u.surface);
   const show=u.mine&&view!=='draw'&&!(view==='form'&&form?.mode==='new');
-  for(const id of['sec-case','sec-hit','flags',...Object.keys(RATINGS).map(k=>'sec-'+k)])vis(id,show);
+  for(const id of['sec-case','sec-hit','flags','sec-cross',...Object.keys(RATINGS).map(k=>'sec-'+k)])vis(id,show);
   map.setFilter('sec-sel',['==',['get','id'],sel||'']);
   const r=result();map.getSource('draft').setData(fc(r?[ln(r.c)]:[]));
   pins.forEach(p=>p.remove());pins=[];
@@ -615,6 +619,10 @@ function startMap(){
     g.fillStyle='#241a26';g.fillRect(9,7,2,15);g.beginPath();g.moveTo(11,7.5);g.lineTo(20,7.5);g.lineTo(17.4,11);g.lineTo(20,14.5);g.lineTo(11,14.5);g.fill();
     map.addImage('flag',g.getImageData(0,0,56,56),{pixelRatio:2});
     map.addLayer({id:'flags',type:'symbol',source:'flags',layout:{'icon-image':'flag','icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'icon-opacity':['get','o']}},'sec-hit');
+    const xc=document.createElement('canvas');xc.width=xc.height=28;const xg=xc.getContext('2d');xg.lineCap='round';
+    for(const[col,w]of[['#fff',9],['#111',5]]){xg.strokeStyle=col;xg.lineWidth=w;xg.beginPath();xg.moveTo(6,6);xg.lineTo(22,22);xg.moveTo(22,6);xg.lineTo(6,22);xg.stroke()}
+    map.addImage('cross',xg.getImageData(0,0,28,28),{pixelRatio:2});
+    map.addLayer({id:'sec-cross',type:'symbol',source:'sections',filter:['==',['get','r'],'unfeasible'],layout:{'symbol-placement':'line','symbol-spacing':18,'icon-image':'cross','icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'icon-opacity':['get','o']}},'flags');
     ready=true;applyBase();render();setHand();if(!draft)fitAll(0)});
   map.on('click',e=>{const q=[e.lngLat.lng,e.lngLat.lat];if(view==='draw')return tap(q);if(view==='form'||!S.ui.mine||!ready)return;
     const near=map.queryRenderedFeatures(e.point,{layers:['sec-hit','flags']}).map(f=>S.sections.find(s=>s.id===f.properties.id)).filter(Boolean).sort((a,b)=>onLine(a.c,q).d-onLine(b.c,q).d)[0];
